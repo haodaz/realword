@@ -13,6 +13,8 @@ export const config = {
   llmMode: (env.LLM_MODE || (env.ANTHROPIC_API_KEY ? "claude" : "mock")) as "claude" | "mock",
   liveModel: env.LIVE_MODEL || "claude-haiku-5-5",
   feedbackModel: env.FEEDBACK_MODEL || "claude-opus-5-5",
+  /** The chat agent that sets up practices. */
+  plannerModel: env.PLANNER_MODEL || "claude-opus-5-5",
   defaultScene: env.DEFAULT_SCENE || "interview",
   /** Hard stop so a forgotten call can't run up the bill. */
   maxCallMinutes: Number(env.MAX_CALL_MINUTES || 10),

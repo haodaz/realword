@@ -8,7 +8,10 @@ Built for people who are not confident speakers, or who speak the language as a 
 - **Talk over them, like a real call.** Interrupt mid-sentence and the character stops, remembers only what you actually heard, and responds to you.
 - **"Coach" in your ear.** Say *"coach"* mid-call: the scene pauses, a coach gives one tip and a sample line, then the scene picks up where it left off.
 - **"Slower, please."** The character switches to shorter sentences and simpler words for the rest of the call.
-- **Feedback after you hang up.** One line you said well, one to say differently, and three phrases to practise.
+- **Feedback after you hang up.** One line you said well, one to say differently, and three phrases to practise, written in your own language.
+- **Any language, and switch mid-call.** Practise in English, Japanese, Spanish, French, Korean, Chinese or German. Say "can we switch to English?" (or pick from the menu) and the character, the voice and the speech recognition all change.
+- **Tell it what you need, or pick it yourself.** A planner agent chats with you (in your language), asks one or two questions and sets up the practice as an editable card. Or open the scene library and fill in the card yourself.
+- **Browser or phone.** Practise right away in the browser (microphone and speaker, or typing), or call the phone number and enter the practice's 4-digit code.
 
 ## How it works
 
@@ -23,6 +26,17 @@ Caller ──phone──▶ Twilio number ──POST /twiml──▶ this server
 ```
 
 [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) handles the voice side: it turns the caller's speech into text, speaks our text back with a natural voice, and tells us when the caller interrupts. This server keeps the conversation, streams the character's reply from Claude token by token (so speech starts before the reply is finished), and handles coach mode, pace changes, interruptions and a per-call time limit.
+
+## The web app
+
+Open `http://localhost:8080`. The interface is in English or Chinese (switch at the bottom of the sidebar).
+
+- **Home**: tell the planner about your call in any language, or start from a suggestion. Recent practices and saved practices (with their phone codes) sit below.
+- **Conversation**: the planner asks what it needs, then opens a practice card in a panel inside the conversation. Edit anything, then *Start in browser* or *Practise by phone*.
+- **Practice room**: live transcript, microphone (browser speech recognition and speech synthesis; Chrome or Safari), typing, *Cut in*, *Coach*, *Slower*, a language switch, *Hang up*. Feedback appears when you hang up.
+- **Scenes**: the scene library, for picking a practice yourself.
+
+The browser practice runs through the same conversation engine as the phone line; only the voice layer differs (browser speech instead of ConversationRelay).
 
 ## Scenes
 
@@ -40,7 +54,7 @@ feedbackLanguage: English
 You are Dana Brooks... (who they are, what they want from the call, how the call goes)
 ```
 
-Optional header fields: `voice` and `ttsProvider` ([ConversationRelay voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration)). Point a Twilio number at `/twiml?scene=<id>` to pick the scene.
+Optional header fields: `group`, `blurb`, `setup` (what the planner should find out), `title_zh` / `blurb_zh` (Chinese interface), `voice` and `ttsProvider` ([ConversationRelay voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration)). Point a Twilio number at `/twiml?scene=<id>` to pick the scene.
 
 ## Run it
 
@@ -54,15 +68,17 @@ cp .env.example .env.local   # fill in what you have
 **Try it in the terminal, free** (no phone, no Twilio, canned replies if no Anthropic key):
 
 ```bash
-SKIP_TWILIO_SIGNATURE=1 npm run dev
-npm run simulate -- --scene interview     # in a second terminal; type what you'd say, /cut to interrupt
+npm run dev                                 # then open http://localhost:8080
+SKIP_TWILIO_SIGNATURE=1 npm run dev         # (to use the phone simulator below)
+npm run simulate -- --scene interview       # fake phone call in a second terminal; /cut to interrupt
+npm run simulate -- --web --plan <planId>   # a saved practice, browser channel, prints the feedback
 ```
 
 **Take a real call:**
 
 1. Start a tunnel to port 8080 (for example `ngrok http 8080`) and put its host name in `PUBLIC_HOST`.
 2. Set `ANTHROPIC_API_KEY` and `TWILIO_AUTH_TOKEN` in `.env.local`, then `npm run dev`.
-3. In the Twilio Console, open your phone number, and under *A call comes in* set a webhook: `https://<PUBLIC_HOST>/twiml` (HTTP POST). Add `?scene=spanish-cafe` to pick another scene.
+3. In the Twilio Console, open your phone number, and under *A call comes in* set a webhook: `https://<PUBLIC_HOST>/twiml` (HTTP POST). Callers enter a practice code from the web app, or press * for a quick job interview. `/twiml?scene=<id>` skips the code.
 4. Call the number.
 
 ConversationRelay needs an upgraded (non-trial) Twilio account.

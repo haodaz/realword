@@ -1,86 +1,200 @@
-// The phone line. Twilio calls POST /twiml when someone dials the number; we
-// answer with TwiML that connects the call to our WebSocket via ConversationRelay.
-import { createServer, type IncomingMessage } from "node:http";
+// Rehearsal Line server.
+// - Phone: Twilio calls POST /twiml; callers type a practice code (or get a quick
+//   job interview) and are connected over ConversationRelay to WebSocket /relay.
+// - Web: the app in /public chats with the planner (/api/planner), saves plans
+//   (/api/plans) and practises in the browser over WebSocket /practice.
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { extname, join, normalize } from "node:path";
+import { randomBytes } from "node:crypto";
 import twilio from "twilio";
-import { WebSocketServer } from "ws";
+import { WebSocketServer, type WebSocket } from "ws";
 import { afterCall } from "./afterCall.js";
 import { config } from "./config.js";
-import { loadScenes } from "./scenes.js";
+import { plannerTurn } from "./planner.js";
+import { createPlan, getPlan, listPlans, planByCode, sceneForPlan, type PlanInput } from "./plans.js";
+import { loadScenes, type Scene } from "./scenes.js";
 import { CallSession } from "./session.js";
+import { LANGUAGES } from "./languages.js";
 
 const scenes = loadScenes();
+const PUBLIC_DIR = new URL("../public/", import.meta.url).pathname;
 console.log(`[boot] scenes: ${[...scenes.keys()].join(", ")} | model: ${config.llmMode === "mock" ? "mock (free)" : config.liveModel}`);
 
 const xml = (s: string) => s.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function readBody(req: IncomingMessage): Promise<Record<string, string>> {
-  return new Promise((resolve) => {
+function readBody(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
     let raw = "";
-    req.on("data", (c) => (raw += c));
-    req.on("end", () => resolve(Object.fromEntries(new URLSearchParams(raw))));
+    req.on("data", (c) => {
+      raw += c;
+      if (raw.length > 1_000_000) reject(new Error("body too large"));
+    });
+    req.on("end", () => resolve(raw));
   });
 }
 
 function signatureOk(req: IncomingMessage, url: string, params: Record<string, string>) {
   if (config.skipSignature) return true;
   if (!config.twilioAuthToken) {
-    console.warn("[auth] TWILIO_AUTH_TOKEN not set; rejecting request");
+    console.warn("[auth] TWILIO_AUTH_TOKEN not set; rejecting Twilio request");
     return false;
   }
   const sig = req.headers["x-twilio-signature"];
   return typeof sig === "string" && twilio.validateRequest(config.twilioAuthToken, sig, url, params);
 }
 
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url || "/", `https://${config.publicHost || req.headers.host}`);
-  if (req.method === "GET" && url.pathname === "/") {
-    res.writeHead(200, { "content-type": "text/plain" }).end("Rehearsal Line is running.\n");
-    return;
-  }
-  if (req.method === "POST" && url.pathname === "/twiml") {
-    const params = await readBody(req);
-    if (!signatureOk(req, url.toString(), params)) {
-      res.writeHead(403).end();
-      return;
-    }
-    const scene = scenes.get(url.searchParams.get("scene") || config.defaultScene) ?? scenes.get(config.defaultScene)!;
-    const voice = scene.voice ? ` voice="${xml(scene.voice)}"` : "";
-    const tts = scene.ttsProvider ? ` ttsProvider="${xml(scene.ttsProvider)}"` : "";
-    const twiml = `<?xml version="1.0" encoding="UTF-8"?>
-<Response>
-  <Connect>
-    <ConversationRelay url="wss://${xml(config.publicHost || req.headers.host || "")}/relay" language="${xml(scene.language)}"${tts}${voice} welcomeGreeting="${xml(scene.greeting)}" interruptible="any" interruptSensitivity="medium">
-      <Parameter name="scene" value="${xml(scene.id)}"/>
+const json = (res: ServerResponse, status: number, body: unknown) =>
+  res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+
+const twimlReply = (res: ServerResponse, body: string) =>
+  res.writeHead(200, { "content-type": "text/xml" }).end(`<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n${body}\n</Response>`);
+
+function connectTwiml(host: string, scene: Scene, params: Record<string, string>) {
+  const voice = scene.voice ? ` voice="${xml(scene.voice)}"` : "";
+  const tts = scene.ttsProvider ? ` ttsProvider="${xml(scene.ttsProvider)}"` : "";
+  // Declare the other languages so the caller can switch mid-call.
+  const langs = LANGUAGES.filter((l) => l.code !== scene.language).map((l) => `\n      <Language code="${l.code}"/>`).join("");
+  const extra = Object.entries(params).map(([k, v]) => `\n      <Parameter name="${xml(k)}" value="${xml(v)}"/>`).join("");
+  return `  <Connect>
+    <ConversationRelay url="wss://${xml(host)}/relay" language="${xml(scene.language)}"${tts}${voice} welcomeGreeting="${xml(scene.greeting)}" interruptible="any" interruptSensitivity="medium">${langs}${extra}
     </ConversationRelay>
-  </Connect>
-</Response>`;
-    console.log(`[call] incoming from ${params.From ? params.From.slice(0, -4) + "****" : "?"} → scene ${scene.id}`);
-    res.writeHead(200, { "content-type": "text/xml" }).end(twiml);
-    return;
+  </Connect>`;
+}
+
+/** Recent practices for the home page. */
+function recentPractices() {
+  const dir = join(config.dataDir, "calls");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")))
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .slice(0, 20)
+    .map((r) => ({
+      callSid: r.callSid, title: r.title ?? r.scene, scene: r.scene, planId: r.planId, channel: r.channel ?? "phone",
+      startedAt: r.startedAt, minutes: r.minutes, summary: r.feedback?.summary ?? null,
+    }));
+}
+
+const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+
+function serveStatic(pathname: string, res: ServerResponse) {
+  const rel = normalize(pathname === "/" || !extname(pathname) ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
+  const file = join(PUBLIC_DIR, rel);
+  if (!file.startsWith(PUBLIC_DIR) || !existsSync(file)) return res.writeHead(404).end();
+  res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" }).end(readFileSync(file));
+}
+
+const server = createServer(async (req, res) => {
+  const host = config.publicHost || req.headers.host || "";
+  const url = new URL(req.url || "/", `https://${host}`);
+  const path = url.pathname;
+  try {
+    // ---- phone (Twilio webhooks) ----
+    if (req.method === "POST" && (path === "/twiml" || path === "/twiml/code")) {
+      const params = Object.fromEntries(new URLSearchParams(await readBody(req)));
+      if (!signatureOk(req, url.toString(), params)) return res.writeHead(403).end();
+      const planId = url.searchParams.get("plan");
+      const sceneId = url.searchParams.get("scene");
+      let plan = planId ? getPlan(planId) : null;
+      if (path === "/twiml/code") {
+        plan = params.Digits ? planByCode(params.Digits) : null;
+        if (!plan && params.Digits !== "*") {
+          return twimlReply(res, `  <Say>Sorry, I couldn't find that code.</Say>\n  <Redirect>/twiml</Redirect>`);
+        }
+      } else if (!plan && !sceneId) {
+        return twimlReply(res, `  <Gather input="dtmf" numDigits="4" finishOnKey="*" timeout="8" action="/twiml/code">
+    <Say>Welcome to Rehearsal Line. Enter your four digit practice code. Or press star for a quick job interview.</Say>
+  </Gather>
+  <Redirect>/twiml?scene=${xml(config.defaultScene)}</Redirect>`);
+      }
+      const scene = plan ? sceneForPlan(plan, scenes) : scenes.get(sceneId || config.defaultScene) ?? scenes.get(config.defaultScene)!;
+      console.log(`[call] incoming from ${params.From ? params.From.slice(0, -4) + "****" : "?"} → ${plan ? `plan ${plan.code}` : `scene ${scene.id}`}`);
+      return twimlReply(res, connectTwiml(host, scene, plan ? { plan: plan.id } : { scene: scene.id }));
+    }
+
+    // ---- web app API ----
+    if (path === "/api/scenes" && req.method === "GET") {
+      return json(res, 200, [...scenes.values()].map(({ brief, ...s }) => s));
+    }
+    if (path === "/api/languages" && req.method === "GET") {
+      return json(res, 200, LANGUAGES.map(({ code, name, native }) => ({ code, name, native })));
+    }
+    if (path === "/api/status" && req.method === "GET") {
+      return json(res, 200, {
+        llm: config.llmMode, liveModel: config.liveModel, plannerModel: config.plannerModel,
+        phone: { number: process.env.TWILIO_PHONE_NUMBER || null },
+      });
+    }
+    if (path === "/api/planner" && req.method === "POST") {
+      const body = JSON.parse(await readBody(req));
+      if (typeof body.text !== "string" || !body.text.trim()) return json(res, 400, { error: "text required" });
+      const out = await plannerTurn(scenes, Array.isArray(body.messages) ? body.messages : [], body.text.trim());
+      return json(res, 200, out);
+    }
+    if (path === "/api/plans" && req.method === "POST") {
+      const input = JSON.parse(await readBody(req)) as PlanInput;
+      return json(res, 200, createPlan(input, scenes));
+    }
+    if (path === "/api/plans" && req.method === "GET") return json(res, 200, listPlans().slice(0, 20));
+    if (path.startsWith("/api/plans/") && req.method === "GET") {
+      const plan = getPlan(path.slice("/api/plans/".length));
+      return plan ? json(res, 200, plan) : json(res, 404, { error: "not found" });
+    }
+    if (path === "/api/practices" && req.method === "GET") return json(res, 200, recentPractices());
+    if (path.startsWith("/api/practices/") && req.method === "GET") {
+      const sid = path.slice("/api/practices/".length);
+      const file = join(config.dataDir, "calls", `${sid}.json`);
+      if (!/^[\w-]+$/.test(sid) || !existsSync(file)) return json(res, 404, { error: "not found" });
+      return res.writeHead(200, { "content-type": "application/json" }).end(readFileSync(file));
+    }
+
+    if (req.method === "GET") return serveStatic(path, res);
+    res.writeHead(404).end();
+  } catch (err) {
+    console.error("[http]", path, err);
+    json(res, 500, { error: err instanceof Error ? err.message : "server error" });
   }
-  res.writeHead(404).end();
 });
 
+// ---- live conversations: /relay (Twilio phone) and /practice (browser) ----
 const wss = new WebSocketServer({ noServer: true });
 server.on("upgrade", (req, socket, head) => {
   const url = new URL(req.url || "/", `wss://${config.publicHost || req.headers.host}`);
-  if (url.pathname !== "/relay" || !signatureOk(req, url.toString(), {})) {
+  const channel = url.pathname === "/relay" ? "phone" : url.pathname === "/practice" ? "web" : null;
+  if (!channel || (channel === "phone" && !signatureOk(req, url.toString(), {}))) {
     socket.destroy();
     return;
   }
-  wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws));
+  wss.handleUpgrade(req, socket, head, (ws) => handleLive(ws, channel));
 });
 
-wss.on("connection", (ws) => {
+function handleLive(ws: WebSocket, channel: "phone" | "web") {
   let session: CallSession | null = null;
+  const end = async () => {
+    if (!session) return;
+    const s = session;
+    session = null;
+    await s.close();
+    const result = await afterCall(s.record, s.scene);
+    if (ws.readyState === ws.OPEN) {
+      ws.send(JSON.stringify({ type: "feedback", callSid: s.record.callSid, ...result }));
+      ws.close();
+    }
+  };
   ws.on("message", (data) => {
     let msg: any;
     try { msg = JSON.parse(String(data)); } catch { return; }
     switch (msg.type) {
       case "setup": {
-        const scene = scenes.get(msg.customParameters?.scene) ?? scenes.get(config.defaultScene)!;
-        session = new CallSession(ws, scene, msg.callSid, msg.from || "");
-        console.log(`[call] ${msg.callSid} connected, scene ${scene.id}`);
+        if (session) return;
+        const plan = msg.customParameters?.plan ? getPlan(msg.customParameters.plan) : null;
+        const scene = plan ? sceneForPlan(plan, scenes) : scenes.get(msg.customParameters?.scene) ?? scenes.get(config.defaultScene)!;
+        const callSid = channel === "web" ? `WEB-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}` : msg.callSid;
+        session = new CallSession(ws, scene, callSid, msg.from || "", { planId: plan?.id, channel });
+        console.log(`[${channel}] ${callSid} connected: ${scene.title}`);
+        if (channel === "web") ws.send(JSON.stringify({ type: "started", callSid, title: scene.title, character: scene.character, language: scene.language }));
         break;
       }
       case "prompt":
@@ -92,20 +206,20 @@ wss.on("connection", (ws) => {
       case "interrupt":
         session?.onInterrupt(msg.utteranceUntilInterrupt || "");
         break;
+      case "switchLanguage": // browser control
+        if (session && typeof msg.code === "string") void session.switchLanguage(msg.code, String(msg.name || msg.code));
+        break;
+      case "hangup": // browser only
+        void end();
+        break;
       case "error":
         console.error("[relay] error:", msg.description);
         break;
     }
   });
-  ws.on("close", async () => {
-    if (!session) return;
-    const s = session;
-    session = null;
-    await s.close();
-    await afterCall(s.record, s.scene);
-  });
-});
+  ws.on("close", () => void end());
+}
 
 server.listen(config.port, () => {
-  console.log(`[boot] listening on :${config.port}${config.publicHost ? ` (public: https://${config.publicHost})` : ""}`);
+  console.log(`[boot] open http://localhost:${config.port}${config.publicHost ? ` (public: https://${config.publicHost})` : ""}`);
 });

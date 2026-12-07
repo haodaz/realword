@@ -6,6 +6,7 @@ import type { WebSocket } from "ws";
 import { config } from "./config.js";
 import { streamReply, type ReplyStream, type Turn, type Usage } from "./llm.js";
 import type { Scene } from "./scenes.js";
+import { requestedLanguage } from "./languages.js";
 
 const VOICE_RULES = `This is a live phone call through Rehearsal Line, a phone line where people rehearse calls that matter. Everything you write is spoken aloud by a text-to-speech voice.
 - Speak like a real person on the phone: usually one to three short sentences, then let the caller talk.
@@ -22,6 +23,9 @@ const SLOWER_RE = /\b(slow(er)?( down)?|more slowly|speak slowly|simpler)\b/i;
 export interface CallRecord {
   callSid: string;
   scene: string;
+  title: string;
+  planId?: string;
+  channel: "phone" | "web";
   from: string;
   startedAt: string;
   endedAt?: string;
@@ -48,10 +52,17 @@ export class CallSession {
   readonly record: CallRecord;
   private readonly system: string;
 
-  constructor(private ws: WebSocket, readonly scene: Scene, callSid: string, from: string) {
+  constructor(
+    private ws: WebSocket,
+    readonly scene: Scene,
+    callSid: string,
+    from: string,
+    opts: { planId?: string; channel: "phone" | "web" } = { channel: "phone" },
+  ) {
     this.system = `${VOICE_RULES}\n\nYour character: ${scene.character}.\n\n${scene.brief}`;
     this.record = {
-      callSid, scene: scene.id, from, startedAt: new Date().toISOString(),
+      callSid, scene: scene.id, title: scene.title, planId: opts.planId, channel: opts.channel,
+      from, startedAt: new Date().toISOString(),
       turns: [{ role: "character", text: scene.greeting }],
       usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
       coachCount: 0, slower: false, firstWordMs: [],
@@ -61,10 +72,19 @@ export class CallSession {
     this.turns.push({ role: "user", content: "(The call connects.)" });
     this.turns.push({ role: "assistant", content: scene.greeting });
     this.hangupTimer = setTimeout(() => this.timeUp(), config.maxCallMinutes * 60_000);
+    // On the phone Twilio speaks the greeting; in the browser we send it ourselves.
+    if (opts.channel === "web") this.send({ type: "text", token: scene.greeting, last: true });
   }
+
+  private language = "";
 
   /** The caller finished saying something. */
   onPrompt(text: string) {
+    const lang = requestedLanguage(text, this.language || this.scene.language);
+    if (lang) {
+      this.record.turns.push({ role: "caller", text });
+      return this.switchLanguage(lang.code, lang.name);
+    }
     this.stopSpeaking();
     this.record.turns.push({ role: "caller", text });
     this.turns.push({ role: "user", content: text });
@@ -101,6 +121,23 @@ export class CallSession {
       rec.text = heard + " —";
       rec.interrupted = true;
     }
+  }
+
+  /**
+   * Switch the conversation language mid-call (e.g. to ja-JP). On the phone this
+   * also tells ConversationRelay to listen and speak in the new language.
+   */
+  switchLanguage(code: string, name: string) {
+    if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(code)) return;
+    this.language = code;
+    this.stopSpeaking();
+    this.record.turns.push({ role: "caller", text: `(switches the call to ${name})` });
+    this.turns.push({ role: "user", content: `(I'd like to continue this call in ${name}.)` });
+    this.addSystem(
+      `The caller switched the practice language to ${name} (${code}). From now on, speak only ${name}, at the caller's level. Stay in character and continue the scene where it was; first acknowledge the switch in ${name} with a few words, the way this person would (for example "Sure, no problem."), then carry on. Do not mention being a practice character, an AI or Rehearsal Line.`,
+    );
+    this.send({ type: "language", ttsLanguage: code, transcriptionLanguage: code });
+    return this.speak("character");
   }
 
   private addSystem(text: string) {

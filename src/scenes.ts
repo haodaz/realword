@@ -5,7 +5,16 @@ import { join } from "node:path";
 
 export interface Scene {
   id: string;
+  /** Shelf the scene sits on in the picker, e.g. "Interviews". */
+  group: string;
   title: string;
+  /** One line for the scene card. */
+  blurb: string;
+  /** Chinese title and blurb for the Chinese interface (optional). */
+  title_zh?: string;
+  blurb_zh?: string;
+  /** What the planner should find out before this practice (comma-separated). */
+  setup: string;
   /** Who the caller talks to, e.g. "Dana Brooks, hiring manager". */
   character: string;
   /** BCP-47 code for speech recognition and the voice, e.g. en-US, es-ES. */
@@ -36,7 +45,12 @@ export function parseScene(text: string, fileName: string): Scene {
   }
   return {
     id: header.id,
+    group: header.group || "Other",
     title: header.title,
+    blurb: header.blurb || "",
+    title_zh: header.title_zh || undefined,
+    blurb_zh: header.blurb_zh || undefined,
+    setup: header.setup || "",
     character: header.character,
     language: header.language || "en-US",
     greeting: header.greeting,
