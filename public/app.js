@@ -21,7 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the call <em>before it counts.</em>", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
+    castTitle: "Meet your cast", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the call <em>before it counts.</em>", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -66,7 +66,7 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的电话，<em>先彩排一遍。</em>", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
+    castTitle: "认识你的练习对象", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的电话，<em>先彩排一遍。</em>", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "彩排热线 · Rehearsal Line", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
@@ -233,6 +233,12 @@ async function renderHome() {
       ${art.hero ? `<div class="hero-art"><img src="/${esc(art.hero)}" alt=""></div>` : ""}
     </div></section>
     <section class="desk">
+      <h2>${t("waysTitle")}</h2>
+      <div class="ways">
+        <button class="way" id="wayAi">${art["feature-ai"] ? `<img src="/${esc(art["feature-ai"])}" alt="">` : ""}<div><b>${t("wayAi")}</b><span>${t("wayAiD")}</span></div></button>
+        <a class="way" href="#/scenes">${art["feature-scenes"] ? `<img src="/${esc(art["feature-scenes"])}" alt="">` : ""}<div><b>${t("wayScenes")}</b><span>${t("wayScenesD")}</span></div></a>
+        <button class="way" id="wayPhone">${art["feature-phone"] ? `<img src="/${esc(art["feature-phone"])}" alt="">` : ""}<div><b>${t("wayPhone")}</b><span>${t("wayPhoneD")}</span></div></button>
+      </div>
       <h2>${t("castTitle")} <a href="#/scenes">${t("allScenes")}</a></h2>
       <div class="people">${scenes.map((s) => `<button class="person" data-scene="${esc(s.id)}">${avatar(s, "lg")}<div class="n">${esc(shortName(s.character))}</div><div class="r">${esc(sceneTitle(s))}</div></button>`).join("")}</div>
       <h2>${t("recent")}</h2>
@@ -248,6 +254,8 @@ async function renderHome() {
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
   document.querySelectorAll(".starter").forEach((b) => (b.onclick = () => go(starters[b.dataset.i].text)));
   document.querySelectorAll(".person").forEach((b) => (b.onclick = () => { location.hash = `#/chat?new=1&scene=${b.dataset.scene}`; }));
+  $("#wayAi").onclick = () => { input.focus(); input.placeholder = t("heroPlaceholder"); input.closest(".composer").animate([{ transform: "scale(1)" }, { transform: "scale(1.015)" }, { transform: "scale(1)" }], 300); };
+  $("#wayPhone").onclick = () => alert(t("wayPhoneHow", status.phone?.number || ""));
 
   const recent = await refreshRecent();
   const streak = streakDays(recent);
@@ -291,7 +299,7 @@ function renderScenes() {
       <div class="shelf"><h3>${esc(groupName(g))}</h3><div class="grid">
         ${scenes.filter((s) => s.group === g).map((s) => `
           <button class="scard" data-scene="${esc(s.id)}">
-            <div class="cover tint-${groupKey(s.group)}">${avatar(s, "lg")}<div><div class="who">${esc(shortName(s.character))}</div><div class="lang">${esc(roleOf(s.character))} · ${esc(langName(s.language))}</div></div></div>
+            <div class="cover tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "md")}<div><div class="who">${esc(shortName(s.character))}</div><div class="lang">${esc(roleOf(s.character))} · ${esc(langName(s.language))}</div></div></div></div>
             <div class="body"><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div></div>
           </button>`).join("")}
       </div></div>`).join("")}
@@ -424,7 +432,7 @@ function setupHtml() {
   const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${p[name] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const phone = status.phone?.number;
   return `<div class="app-body">
-    <div class="cast tint-${groupKey(s.group)}">${avatar(s, "lg", shortName(p.character))}<div><div class="title">${esc(shortName(p.character))}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div>
+    <div class="cast tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "lg", shortName(p.character))}<div><div class="title">${esc(shortName(p.character))}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div></div>
     <div class="field"><label>${t("fScene")}</label><select name="sceneId">${scenes.map((x) => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(sceneTitle(x))}</option>`).join("")}</select></div>
     <div class="field"><label>${t("fName")}</label><input name="title" value="${esc(p.title)}"></div>
     <div class="field"><label>${t("fWho")}</label><input name="character" value="${esc(p.character)}"></div>
@@ -498,7 +506,7 @@ function feedbackHtml(r) {
   const lines = room.lines.filter((l) => l.who === "caller").length;
   const mins = room.startedAt ? Math.max(1, Math.round((Date.now() - room.startedAt) / 60000)) : 1;
   return `<div class="confetti" id="confetti"></div><div class="app-body">
-    <div class="celebrate">${avatar(scene, "lg", shortName(room.plan?.character))}
+    <div class="celebrate">${art.celebrate ? `<img class="trophy" src="/${esc(art.celebrate)}" alt="">` : avatar(scene, "lg", shortName(room.plan?.character))}
       <h3>${t("callComplete")}</h3><div class="meta" style="color:var(--sub);font-size:13.5px">${t("callWith", esc(shortName(room.plan?.character)))}</div>
       <div class="stats"><div class="stat"><b>${mins}</b><span>${t("minutesStat")}</span></div><div class="stat"><b>${lines}</b><span>${t("linesStat")}</span></div>${r.feedback ? `<div class="stat"><b>3</b><span>${t("newPhrases")}</span></div>` : ""}</div>
     </div>

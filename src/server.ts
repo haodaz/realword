@@ -123,8 +123,9 @@ const server = createServer(async (req, res) => {
           ...s,
           // Video-call frames: neutral, mouth open (talking), eyes closed (blink).
           image: img(s.id) ?? null, talk: img(`${s.id}-talk`) ?? null, blink: img(`${s.id}-blink`) ?? null,
+          cover: img(`cover-${s.id}`) ?? null,
         })),
-        art: { hero: img("hero") ?? null, empty: img("empty") ?? null },
+        art: Object.fromEntries(["hero", "empty", "celebrate", "feature-ai", "feature-scenes", "feature-phone"].map((k) => [k, img(k) ?? null])),
       });
     }
     if (path === "/api/languages" && req.method === "GET") {

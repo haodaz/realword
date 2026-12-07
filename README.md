@@ -90,7 +90,7 @@ Every call writes `data/calls/<CallSid>.json` (transcript, feedback, token usage
 
 ## Illustrations
 
-Character portraits (with talking and blinking frames) and decorations are drawn with Gemini by `scripts/draw.ts` (needs `GEMINI_API_KEY`). Without them the app shows coloured initials.
+All artwork is one soft-clay (claymation) style, drawn with Gemini by `scripts/draw.ts` (needs `GEMINI_API_KEY`) on plain white, then cut out to transparent PNGs by `scripts/cutout.ts`, so every asset can sit on any colour: a portrait per character with talking and blinking frames for the video call, a cover per scene, and a few decorations. White originals are kept in `art-raw/` (git-ignored) for redrawing frames. Without artwork the app falls back to coloured initials.
 
 ```bash
 npx tsx scripts/draw.ts --list   # image models available to your key

@@ -304,3 +304,50 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @keyframes fall { to { transform: translateY(520px) rotate(540deg); opacity: 0; } }
 .app { position: relative; }
 .caption { max-height: 104px; overflow-y: auto; }
+
+/* ---------- clay artwork ---------- */
+.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.way { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--panel); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 22px; padding: 12px 16px 12px 12px; transition: transform .12s, box-shadow .12s; }
+.way:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.way:active { transform: translateY(2px); border-bottom-width: 2px; }
+.way img { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; flex: none; }
+.way b { display: block; font-family: var(--display); font-size: 16px; }
+.way span { font-size: 12.5px; color: var(--sub); line-height: 1.4; }
+.scard .cover.has-art { position: relative; padding: 0; height: 172px; display: block; }
+.scard .cover .art, .cast .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scard .cover .tag { display: flex; align-items: center; gap: 12px; }
+.scard .cover.has-art .tag { position: absolute; left: 12px; bottom: 12px; right: 12px; background: rgba(255,255,255,.88); backdrop-filter: blur(6px); border-radius: 16px; padding: 6px 12px 6px 6px; }
+.scard .cover.has-art .avatar.md { width: 44px; height: 44px; }
+.cast.has-art { position: relative; height: 170px; padding: 0; overflow: hidden; }
+.cast .tag { display: flex; align-items: center; gap: 14px; }
+.cast.has-art .tag { position: absolute; left: 12px; bottom: 12px; right: 12px; background: rgba(255,255,255,.9); backdrop-filter: blur(6px); border-radius: 18px; padding: 8px 12px 8px 8px; }
+.cast.has-art .avatar.lg { width: 56px; height: 56px; }
+.celebrate .trophy { width: 132px; height: 132px; border-radius: 34px; object-fit: cover; display: block; margin: 0 auto 4px; }
+.person .avatar.lg { width: 84px; height: 84px; box-shadow: 0 6px 16px rgba(60,40,20,.12); }
+@media (max-width: 900px) { .ways { grid-template-columns: 1fr; } }
+
+/* ---------- cut-out clay assets (transparent PNGs) ---------- */
+.avatar img { object-fit: cover; object-position: 50% 18%; transform: scale(1.18); transform-origin: 50% 20%; }
+.avatar.bg-Interviews:has(img) { background: linear-gradient(160deg, #e6ebff, #c9d4ff); }
+.avatar.bg-Language:has(img) { background: linear-gradient(160deg, #e1f7ec, #bdebd5); }
+.avatar.bg-Everyday:has(img) { background: linear-gradient(160deg, #fff3d6, #ffe2a3); }
+.avatar.bg-Social:has(img) { background: linear-gradient(160deg, #ffe6f0, #ffc6dc); }
+.face .portrait { background: linear-gradient(160deg, #ffe9df, #ffd2c2); }
+.face .portrait img { object-fit: contain; object-position: 50% 100%; transform: scale(1.12); transform-origin: 50% 100%; }
+.scard .cover.has-art .art, .cast.has-art .art { object-fit: contain; padding: 10px 10px 54px; }
+.cast.has-art .art { padding: 8px 8px 58px; }
+.way img { object-fit: contain; background: var(--bg2); padding: 6px; }
+.tint-Interviews.has-art { background: radial-gradient(90% 90% at 50% 40%, #f0f3ff, #dfe6ff); }
+.tint-Language.has-art { background: radial-gradient(90% 90% at 50% 40%, #eefbf4, #d4f3e3); }
+.tint-Everyday.has-art { background: radial-gradient(90% 90% at 50% 40%, #fff9ea, #ffecbf); }
+.tint-Social.has-art { background: radial-gradient(90% 90% at 50% 40%, #fff0f6, #ffd9e8); }
+.hero-art { background: radial-gradient(80% 80% at 50% 45%, #ffe7dc, #ffd3c7 60%, #ffe8f0); }
+.hero-art img { object-fit: contain; }
+.empty-chat .art { background: radial-gradient(80% 80% at 50% 45%, #fff1ea, #ffe0d4); }
+.empty-chat .art img { object-fit: contain; }
+.celebrate .trophy { object-fit: contain; background: radial-gradient(80% 80% at 50% 45%, #fff6e6, #ffe6c2); padding: 8px; }
+.scard .cover.has-art { height: 214px; }
+.scard .cover.has-art .art { inset: 0 0 64px 0; height: auto; padding: 14px 18px 6px; }
+.scard .cover.has-art .tag { bottom: 10px; }
+.scard .cover .lang { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scard .cover .tag > div { min-width: 0; }
