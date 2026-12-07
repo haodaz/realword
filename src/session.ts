@@ -29,6 +29,8 @@ export interface CallRecord {
   usage: Usage;
   coachCount: number;
   slower: boolean;
+  /** Milliseconds from the caller finishing to the first word of each reply. */
+  firstWordMs: number[];
 }
 
 interface Active {
@@ -52,7 +54,7 @@ export class CallSession {
       callSid, scene: scene.id, from, startedAt: new Date().toISOString(),
       turns: [{ role: "character", text: scene.greeting }],
       usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
-      coachCount: 0, slower: false,
+      coachCount: 0, slower: false, firstWordMs: [],
     };
     // Twilio speaks the greeting (welcomeGreeting). The API wants the caller to
     // speak first, so the connection itself stands in as the first user turn.
@@ -109,9 +111,15 @@ export class CallSession {
   private async speak(speaker: "character" | "coach") {
     const active: Active = { reply: streamReply(this.system, [...this.turns]), text: "", speaker, finished: false };
     this.active = active;
+    const started = Date.now();
     try {
       for await (const token of active.reply.tokens) {
         if (active.finished) break;
+        if (!active.text) {
+          const ms = Date.now() - started;
+          this.record.firstWordMs.push(ms);
+          console.log(`[timing] first word after ${ms} ms`);
+        }
         active.text += token;
         this.send({ type: "text", token, last: false });
       }

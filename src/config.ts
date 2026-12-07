@@ -11,7 +11,7 @@ export const config = {
   publicHost: env.PUBLIC_HOST || "",
   /** "claude" calls the Anthropic API; "mock" uses canned replies (free). */
   llmMode: (env.LLM_MODE || (env.ANTHROPIC_API_KEY ? "claude" : "mock")) as "claude" | "mock",
-  liveModel: env.LIVE_MODEL || "claude-opus-5-5",
+  liveModel: env.LIVE_MODEL || "claude-haiku-5-5",
   feedbackModel: env.FEEDBACK_MODEL || "claude-opus-5-5",
   defaultScene: env.DEFAULT_SCENE || "interview",
   /** Hard stop so a forgotten call can't run up the bill. */

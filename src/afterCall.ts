@@ -12,6 +12,12 @@ function llmCost(model: string, u: Usage) {
   return (u.input * p[0] + u.cacheRead * p[1] + u.cacheWrite * p[2] + u.output * p[3]) / 1e6;
 }
 
+function median(xs: number[]) {
+  if (!xs.length) return null;
+  const s = [...xs].sort((x, y) => x - y);
+  return s[Math.floor(s.length / 2)];
+}
+
 export async function afterCall(record: CallRecord, scene: Scene) {
   const minutes = (Date.parse(record.endedAt!) - Date.parse(record.startedAt)) / 60_000;
   const callerTurns = record.turns.filter((t) => t.role === "caller").length;
@@ -50,7 +56,8 @@ export async function afterCall(record: CallRecord, scene: Scene) {
     join(config.dataDir, "usage.jsonl"),
     JSON.stringify({
       at: record.endedAt, callSid: record.callSid, scene: record.scene, minutes: +minutes.toFixed(2),
-      callerTurns, coach: record.coachCount, liveModel: config.liveModel, liveUsage: record.usage,
+      callerTurns, coach: record.coachCount,
+      firstWordMs: median(record.firstWordMs), liveModel: config.liveModel, liveUsage: record.usage,
       feedbackModel: config.feedbackModel, feedbackUsage, cost, totalUsdEstimate: total,
     }) + "\n",
   );
