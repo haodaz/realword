@@ -21,7 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the call <em>before it counts.</em>", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
+    castTitle: "Meet your cast", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -66,9 +66,9 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的电话，<em>先彩排一遍。</em>", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
+    castTitle: "认识你的练习对象", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
-    eyebrow: "彩排热线 · Rehearsal Line", heroTitle: "想先彩排哪一通电话？",
+    eyebrow: "真话热线", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
     pickScene: "我自己选场景", send: "发送",
     recent: "最近的练习", allScenes: "全部场景", saved: "保存的练习", loading: "加载中…",
@@ -119,7 +119,7 @@ const GROUPS_ZH = { "Interviews": "面试", "Work talk": "职场沟通", "Langua
 const groupName = (g) => (ui === "zh" && GROUPS_ZH[g]) || g;
 function applyChrome() {
   document.documentElement.lang = ui === "zh" ? "zh-CN" : "en";
-  document.title = ui === "zh" ? "彩排热线 · Rehearsal Line" : "Rehearsal Line";
+  document.title = t("brand");
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
   $("#uiLangLabel").textContent = ui === "zh" ? "English" : "中文";
 }
@@ -309,8 +309,9 @@ function renderScenes() {
       <div class="shelf"><h3>${esc(groupName(g))}</h3><div class="grid">
         ${scenes.filter((s) => s.group === g).map((s) => `
           <button class="scard" data-scene="${esc(s.id)}">
-            <div class="cover tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "md")}<div><div class="who">${esc(shortName(s.character))}</div><div class="lang">${esc(roleOf(s.character))} · ${esc(langName(s.language))}</div></div></div></div>
-            <div class="body"><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div></div>
+            <div class="stage-art g-soft-${groupKey(s.group)}">${s.cover ? `<img src="/${esc(s.cover)}" alt="">` : ""}</div>
+            <div class="body"><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div>
+              <div class="byline">${avatar(s, "sm")}<span><b>${esc(shortName(s.character))}</b> · ${esc(langName(s.language))}</span></div></div>
           </button>`).join("")}
       </div></div>`).join("")}
   </div></div>`;
@@ -444,7 +445,7 @@ function setupHtml() {
   const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${p[name] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const phone = status.phone?.number;
   return `<div class="app-body">
-    <div class="cast tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "lg", shortName(p.mode === "demo" ? s.demoRole || p.character : p.character), p.language, p.mode)}<div><div class="title">${esc(shortName(p.mode === "demo" ? s.demoRole || p.character : p.character))}${p.mode === "demo" ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div></div>
+    <div class="banner g-soft-${groupKey(s.group)}">${avatar(s, "xl", shortName(p.mode === "demo" ? s.demoRole || p.character : p.character), p.language, p.mode)}<div class="who"><div class="title">${esc(shortName(p.mode === "demo" ? s.demoRole || p.character : p.character))}${p.mode === "demo" ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div>${s.cover ? `<img class="banner-art" src="/${esc(s.cover)}" alt="">` : ""}</div>
     <div class="field"><label>${t("fScene")}</label><select name="sceneId">${scenes.map((x) => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(sceneTitle(x))}</option>`).join("")}</select></div>
     <div class="field"><label>${t("fName")}</label><input name="title" value="${esc(p.title)}"></div>
     <div class="field"><label>${t("fWho")}</label><input name="character" value="${esc(p.character)}"></div>
