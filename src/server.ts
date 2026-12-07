@@ -91,7 +91,9 @@ function languageVariants(id: string, img: (name: string) => string | undefined)
 const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 
 function serveStatic(pathname: string, res: ServerResponse) {
-  const rel = normalize(pathname === "/" || !extname(pathname) ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
+  // Pretty URLs for extra static pages: /story serves public/story.html.
+  const page = !extname(pathname) && pathname !== "/" && existsSync(join(PUBLIC_DIR, `${pathname.replace(/\/$/, "")}.html`));
+  const rel = normalize(page ? `${pathname.replace(/\/$/, "")}.html` : pathname === "/" || !extname(pathname) ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
   const file = join(PUBLIC_DIR, rel);
   if (!file.startsWith(PUBLIC_DIR) || !existsSync(file)) return res.writeHead(404).end();
   res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" }).end(readFileSync(file));

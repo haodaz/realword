@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>真话热线</title>
+  <meta name="description" content="重要的话，先彩排。面试、汇报、谈价、交班、用外语订餐……在真正重要的电话之前，先和一个懂行的 AI 角色练一遍。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbf7f1; --bg2: #f4eee6; --panel: #fff; --ink: #1c1a2b; --sub: #6d687d; --faint: #a29cae; --line: #ece5dc;
+      --primary: #ff5b3a; --primary-ink: #e2431f; --primary-soft: #fff0eb;
+      --display: "Bricolage Grotesque", Inter, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      font-family: Inter, "PingFang SC", "Noto Sans SC", system-ui, sans-serif; color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    .float { filter: drop-shadow(0 18px 22px rgba(110, 60, 30, .16)); }
+
+    /* nav */
+    .nav { position: sticky; top: 0; z-index: 10; background: rgba(251, 247, 241, .85); backdrop-filter: blur(10px); }
+    .nav .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 18px; }
+    .mark { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #ff7a45, #ff3d6e); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(255, 80, 70, .35); }
+    .mark svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .nav .grow { flex: 1; }
+    .nav nav { display: flex; gap: 22px; font-size: 14px; color: var(--sub); }
+    .nav nav a:hover { color: var(--ink); }
+
+    /* buttons */
+    .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 13px 24px; font-family: var(--display); font-weight: 700; font-size: 16px; border: 2px solid var(--line); border-bottom-width: 4px; background: #fff; transition: transform .06s; }
+    .btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn.primary { background: var(--primary); border-color: var(--primary); border-bottom-color: #c9361a; color: #fff; }
+    .btn.small { padding: 8px 16px; font-size: 14px; }
+
+    /* hero */
+    .hero { position: relative; overflow: hidden; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 500px); align-items: center; gap: 20px; padding-top: 40px; padding-bottom: 40px; }
+    .eyebrow { display: inline-block; font-size: 14px; font-weight: 600; color: var(--primary-ink); background: var(--primary-soft); padding: 5px 13px; border-radius: 999px; }
+    h1 { font-family: var(--display); font-size: clamp(44px, 7vw, 84px); line-height: 1.04; letter-spacing: -0.035em; margin: 18px 0 20px; font-weight: 800; }
+    h1 em, h2 em { font-style: normal; background: linear-gradient(90deg, #ff6a3d, #ff3d7f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lede { font-size: 19px; color: var(--sub); max-width: 34em; margin: 0 0 30px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero-art { position: relative; }
+    .hero-art::before { content: ""; position: absolute; inset: 8% 4% 6% 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,150,120,.4), rgba(255,190,210,.22) 55%, transparent); filter: blur(10px); }
+    .hero-art img { position: relative; width: 100%; }
+
+    /* sections */
+    section.block { padding: 96px 0; }
+    .kicker { font-size: 14px; font-weight: 700; color: var(--primary-ink); letter-spacing: .04em; margin-bottom: 10px; }
+    h2 { font-family: var(--display); font-size: clamp(32px, 4.6vw, 52px); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 18px; font-weight: 800; }
+    .section-lede { font-size: 18px; color: var(--sub); max-width: 40em; margin: 0; }
+
+    /* moments */
+    .moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 56px; }
+    .moment .q { font-family: var(--display); font-size: 64px; line-height: .6; color: #ffc6b5; height: 30px; }
+    .moment p { font-size: 18px; margin: 0; }
+    .moment small { display: block; color: var(--faint); margin-top: 10px; font-size: 14px; }
+    .truth { margin-top: 72px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .truth div { padding-top: 18px; border-top: 3px solid var(--ink); }
+    .truth b { display: block; font-family: var(--display); font-size: 26px; margin-bottom: 6px; }
+    .truth span { color: var(--sub); }
+    .truth div:nth-child(1) { border-color: #c9c3d4; }
+    .truth div:nth-child(2) { border-color: #7c5cff; }
+    .truth div:nth-child(3) { border-color: #ff5b6e; }
+
+    /* steps */
+    .tint { background: linear-gradient(180deg, var(--bg) 0%, #fff4ee 30%, #fff4ee 70%, var(--bg) 100%); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 60px; }
+    .step img { width: 150px; height: 150px; object-fit: contain; margin-bottom: 18px; }
+    .step .n { font-family: var(--display); font-weight: 800; color: var(--primary); font-size: 15px; }
+    .step h3 { font-family: var(--display); font-size: 24px; margin: 2px 0 8px; letter-spacing: -0.01em; }
+    .step p { color: var(--sub); margin: 0; }
+
+    /* demo */
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+    .dialogue { display: flex; flex-direction: column; gap: 14px; }
+    .line { display: flex; gap: 12px; align-items: flex-start; }
+    .line img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: linear-gradient(160deg, #efeaff, #d9ceff); flex: none; }
+    .line .t { background: #fff; border-radius: 6px 20px 20px 20px; padding: 11px 16px; box-shadow: 0 1px 2px rgba(60,40,20,.05); }
+    .line .who { font-size: 12.5px; font-weight: 700; color: var(--faint); margin-bottom: 2px; }
+    .line.you { flex-direction: row-reverse; }
+    .line.you .t { background: var(--ink); color: #fff; border-radius: 20px 6px 20px 20px; }
+    .line.you .avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--primary-soft); display: grid; place-items: center; font-weight: 700; color: var(--primary-ink); flex: none; }
+    .line.aside .t { background: #f6f3ff; color: #3f2b9e; }
+    .pros { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 30px; }
+    .pros img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: linear-gradient(160deg, #fff1ea, #ffd9cc); }
+
+    /* scenes */
+    .shelves { margin-top: 56px; display: flex; flex-direction: column; gap: 56px; }
+    .shelf-title { font-family: var(--display); font-size: 22px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px; }
+    .shelf-title span { font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: var(--faint); }
+    .covers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 28px; }
+    .cover img { width: 100%; aspect-ratio: 4/3; object-fit: contain; transition: transform .2s; }
+    .cover:hover img { transform: translateY(-4px) scale(1.03); }
+    .cover b { display: block; font-size: 15px; margin-top: 4px; }
+    .cover span { font-size: 13.5px; color: var(--sub); }
+
+    /* languages */
+    .langs { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+    .langs span { font-family: var(--display); font-weight: 700; font-size: 20px; padding: 6px 16px; border-radius: 999px; background: #fff; }
+    .yui { max-width: 360px; margin: 0 auto; }
+
+    /* two ways */
+    .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; }
+    .way { display: flex; gap: 22px; align-items: center; }
+    .way img { width: 160px; height: 160px; object-fit: contain; flex: none; }
+    .way h3 { font-family: var(--display); font-size: 24px; margin: 0 0 6px; }
+    .way p { color: var(--sub); margin: 0; }
+
+    /* who */
+    .who-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px 32px; margin-top: 48px; }
+    .who-list div { font-size: 17px; }
+    .who-list b { display: block; font-family: var(--display); font-size: 19px; margin-bottom: 4px; }
+    .who-list span { color: var(--sub); font-size: 15px; }
+
+    /* closing */
+    .closing { text-align: center; padding: 110px 0 120px; background: radial-gradient(60% 70% at 50% 60%, #ffe6dc, var(--bg) 70%); }
+    .closing img { width: 220px; margin: 0 auto 10px; }
+    .closing h2 { margin-bottom: 26px; }
+    footer { padding: 28px 0 40px; color: var(--faint); font-size: 13.5px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .nav nav { display: none; }
+      .hero .wrap, .split { grid-template-columns: 1fr; }
+      .hero-art { max-width: 380px; margin: 0 auto; }
+      .moments, .truth, .steps { grid-template-columns: 1fr; gap: 32px; }
+      .covers { grid-template-columns: repeat(2, 1fr); }
+      .ways { grid-template-columns: 1fr; }
+      section.block { padding: 64px 0; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 16px; }
+      .way { flex-direction: column; align-items: flex-start; }
+      .way img { width: 120px; height: 120px; }
+      .lede { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/story"><span class="mark"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3"/></svg></span>真话热线</a>
+      <span class="grow"></span>
+      <nav><a href="#how">怎么练</a><a href="#demo">先听老手</a><a href="#scenes">能练什么</a><a href="#who">写给谁</a></nav>
+      <a class="btn primary small" href="/">开始彩排</a>
+    </div>
+  </header>
+
+  <!-- 1. hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">真话热线 · Rehearsal Line</span>
+        <h1>重要的话，<br><em>先彩排。</em></h1>
+        <p class="lede">面试、汇报、谈价、交班、用外语订一张桌子……真正重要的那通电话之前，先和一个懂行的角色练一遍。它会追问、会打断、会推脱，就像真的一样。</p>
+        <div class="cta"><a class="btn primary" href="/">开始彩排</a><a class="btn" href="#moments">往下看看</a></div>
+      </div>
+      <div class="hero-art"><img class="float" src="/img/hero.webp" alt="一个举着手机练习通话的软陶小人"></div>
+    </div>
+  </section>
+
+  <!-- 2. the moment -->
+  <section class="block" id="moments">
+    <div class="wrap">
+      <div class="kicker">那个时刻</div>
+      <h2>电话一响，<br>准备好的话就不见了。</h2>
+      <div class="moments">
+        <div class="moment"><div class="q">“</div><p>面试前一晚，把自我介绍背了二十遍。电话一接通，脑子一片空白。</p><small>第一次找工作的留学生</small></div>
+        <div class="moment"><div class="q">“</div><p>在国外第三年了，给房东打电话前，还要先在纸上写好每一句。</p><small>用第二语言生活的人</small></div>
+        <div class="moment"><div class="q">“</div><p>站会上明明知道发生了什么，却不知道该先说哪一句。</p><small>刚入职的工程师</small></div>
+      </div>
+      <div class="truth">
+        <div><b>嘴</b><span>不是最难的。词会了，句子也会了。</span></div>
+        <div><b>脑子</b><span>难的是知道对方会问什么、先说哪一句、哪些信息才重要。</span></div>
+        <div><b>心</b><span>还有怎么让对方觉得被听见、被尊重，事情才谈得成。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. how -->
+  <section class="block tint" id="how">
+    <div class="wrap">
+      <div class="kicker">怎么练</div>
+      <h2>说出你的情况，<br>剩下的交给彩排。</h2>
+      <div class="steps">
+        <div class="step"><img class="float" src="/img/feature-ai.webp" alt=""><div class="n">01</div><h3>用中文说说这通电话</h3><p>打给谁、为了什么、你担心什么。说出公司和岗位，它会先上网做功课，给你一张通话前备忘：对方在乎什么、可能问什么、该知道哪些词。</p></div>
+        <div class="step"><img class="float" src="/img/cover-interview.webp" alt=""><div class="n">02</div><h3>和角色视频，或者真的打电话</h3><p>对方会追问细节、会推脱、会在你绕圈子时打断你。卡住了，说一声「教练」，有人在耳边给你一句提示；跟不上，说「慢一点」。</p></div>
+        <div class="step"><img class="float" src="/img/celebrate.webp" alt=""><div class="n">03</div><h3>挂断后，拿到真正有用的反馈</h3><p>一句说得好的、一句可以换个说法的、三个值得练的短语。还有两件更重要的事：你的话是怎么组织的，你是怎么对待对方的。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. demo -->
+  <section class="block" id="demo">
+    <div class="wrap split">
+      <div>
+        <div class="kicker">先听老手，再自己来</div>
+        <h2>不知道怎么说，<br>先听<em>会说的人</em>说。</h2>
+        <p class="section-lede">选「先听示范」，AI 会演一位老手：老护士长交班、采购主管谈价、资深工程师开站会。你演对方，随时可以问「为什么这么说？」，它会跳出角色，用中文讲清楚背后的思路，再接着演。听完，点「换我来练」。</p>
+        <div class="pros">
+          <img src="/img/pro-nurse-handoff.webp" alt="老护士长 Grace">
+          <img src="/img/pro-negotiation.webp" alt="采购主管 Sofia">
+          <img src="/img/pro-dev-standup.webp" alt="资深工程师 Kenji">
+          <img src="/img/pro-founder-pitch.webp" alt="创业者 Leo">
+          <img src="/img/pro-support-escalation.webp" alt="资深客服 Tasha">
+          <img src="/img/pro-teacher-parent.webp" alt="老师 Laura">
+        </div>
+      </div>
+      <div class="dialogue">
+        <div class="line"><img src="/img/pro-nurse-handoff.webp" alt=""><div class="t"><div class="who">Grace · 老护士长</div>Situation first. Mr. Reyes became newly confused at about four o'clock. His pain is under control.</div></div>
+        <div class="line you"><span class="avatar">你</span><div class="t">等一下，你为什么先说他下午突然意识混乱？</div></div>
+        <div class="line aside"><img src="/img/pro-nurse-handoff.webp" alt=""><div class="t"><div class="who">Grace · 跳出角色</div>SBAR 的第一步是说现在最紧急的变化。接班的人最需要知道「出了什么事、要不要马上处理」，而不是先听一大段病史。</div></div>
+        <div class="line"><img src="/img/pro-nurse-handoff.webp" alt=""><div class="t"><div class="who">Grace</div>Recommendation: hourly checks, a bed alarm, and call the doctor if his temperature goes over 38.5.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. scenes -->
+  <section class="block tint" id="scenes">
+    <div class="wrap">
+      <div class="kicker">能练什么</div>
+      <h2>十九个场景，<br>每个都有老手的思路。</h2>
+      <p class="section-lede">每个场景背后都写好了一套思路：交班用 SBAR，汇报坏消息先说结论，谈价先想好底线，面试讲故事用 STAR。角色照着它来回应你，反馈照着它来看你。</p>
+      <div class="shelves">
+        <div><div class="shelf-title">职场沟通 <span>13 个行业场景</span></div>
+          <div class="covers">
+            <div class="cover"><img class="float" src="/img/cover-dev-standup.webp" alt=""><b>程序员的每日站会</b><span>一分钟说清进展和卡点</span></div>
+            <div class="cover"><img class="float" src="/img/cover-nurse-handoff.webp" alt=""><b>护士交班</b><span>把病人情况安全地交出去</span></div>
+            <div class="cover"><img class="float" src="/img/cover-negotiation.webp" alt=""><b>谈价格</b><span>拿到好价钱，又不伤关系</span></div>
+            <div class="cover"><img class="float" src="/img/cover-founder-pitch.webp" alt=""><b>创业者 pitch</b><span>两分钟讲清，再接住追问</span></div>
+            <div class="cover"><img class="float" src="/img/cover-support-escalation.webp" alt=""><b>安抚愤怒的客户</b><span>先听，再担起来</span></div>
+            <div class="cover"><img class="float" src="/img/cover-pm-update.webp" alt=""><b>向老板汇报延期</b><span>结论、选项、建议</span></div>
+            <div class="cover"><img class="float" src="/img/cover-data-findings.webp" alt=""><b>给外行讲数据</b><span>一个数字，一个提醒</span></div>
+            <div class="cover"><img class="float" src="/img/cover-teacher-parent.webp" alt=""><b>老师给家长打电话</b><span>先说优点，一起定计划</span></div>
+          </div>
+        </div>
+        <div><div class="shelf-title">面试、外语、生活 <span>工作面试 · 升学面试 · 外语订座 · 闲聊 · 约会 · 不好开口的电话</span></div>
+          <div class="covers">
+            <div class="cover"><img class="float" src="/img/cover-interview.webp" alt=""><b>工作面试</b><span>按你的岗位和公司来问</span></div>
+            <div class="cover"><img class="float" src="/img/cover-school-interview.webp" alt=""><b>升学面试</b><span>为什么是这个项目、为什么是现在</span></div>
+            <div class="cover"><img class="float" src="/img/cover-language-cafe.webp" alt=""><b>用外语订座</b><span>日语、西语、法语都行</span></div>
+            <div class="cover"><img class="float" src="/img/cover-tough-call.webp" alt=""><b>不好开口的电话</b><span>找房东、提要求、说不</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. languages -->
+  <section class="block">
+    <div class="wrap split">
+      <div>
+        <div class="kicker">任何语言</div>
+        <h2>用中文安排，<br>用想练的语言开口。</h2>
+        <p class="section-lede">界面和反馈说中文，练习可以是英语、日语、西班牙语、法语、韩语……练到一半听不懂了，说一句「换成英语吧」，对方的语言、声音和听写都会跟着换。</p>
+        <div class="langs"><span>English</span><span>日本語</span><span>Español</span><span>Français</span><span>한국어</span><span>Deutsch</span><span>中文</span></div>
+      </div>
+      <div class="yui"><img class="float" src="/img/language-cafe--ja-talk.webp" alt="东京咖啡馆的店员 Yui"></div>
+    </div>
+  </section>
+
+  <!-- 7. two ways -->
+  <section class="block tint">
+    <div class="wrap">
+      <div class="kicker">两条路</div>
+      <h2>在网页上视频，<br>或者拨一个真的号码。</h2>
+      <div class="ways">
+        <div class="way"><img class="float" src="/img/interview-talk.webp" alt=""><div><h3>网页视频练习</h3><p>对方的头像会说话、会眨眼，字幕实时滚动，你的摄像头小窗只在你自己的浏览器里。戴上耳机，还可以直接插话打断对方。</p></div></div>
+        <div class="way"><img class="float" src="/img/feature-phone.webp" alt=""><div><h3>真的打电话</h3><p>拨通热线，输入练习的四位数字码，只有声音，最像真实的那一通。电话由 Twilio 接通，角色在线上实时回应。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. who -->
+  <section class="block" id="who">
+    <div class="wrap">
+      <div class="kicker">写给谁</div>
+      <h2>写给每一个<br>「心里有话，开口很难」的人。</h2>
+      <div class="who-list">
+        <div><b>在国外找工作的人</b><span>面试官会问什么，提前听一遍、答一遍。</span></div>
+        <div><b>留学生和申请者</b><span>招生面试、给教授打电话、办手续。</span></div>
+        <div><b>刚入行的护士、工程师、销售</b><span>每个行业都有自己的说话方式。</span></div>
+        <div><b>正在学外语的人</b><span>把课本里的句子，放进一通真的电话里。</span></div>
+        <div><b>内向、容易紧张的人</b><span>不怕说错，多练几遍就不慌了。</span></div>
+        <div><b>要说一件难开口的事的人</b><span>提要求、给反馈、说不，先找个人演一遍。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. closing -->
+  <section class="closing">
+    <div class="wrap">
+      <img class="float" src="/img/empty.webp" alt="">
+      <h2>重要的话，<em>先彩排。</em></h2>
+      <a class="btn primary" href="/">开始彩排</a>
+    </div>
+  </section>
+
+  <footer><div class="wrap"><span>真话热线 · Rehearsal Line</span><span>练习里的角色都是虚构人物 · 电话由 Twilio 接通</span></div></footer>
+</body>
+</html>
