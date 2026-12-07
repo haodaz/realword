@@ -195,10 +195,16 @@ async function route() {
 const shortName = (character = "") => character.split(/[,、，]/)[0].trim();
 const roleOf = (character = "") => character.split(/[,、，]/).slice(1).join(", ").trim();
 const groupKey = (g = "") => g.split(" ")[0] || "Interviews";
-function avatar(scene, size = "md", name) {
+/** The character's frames for this practice language (e.g. a Tokyo host for ja-JP). */
+function artFor(scene, lang = "") {
+  const v = scene?.variants?.[lang.split("-")[0]];
+  return v?.image ? v : { image: scene?.image, talk: scene?.talk, blink: scene?.blink };
+}
+function avatar(scene, size = "md", name, lang) {
+  const img = artFor(scene, lang).image;
   const n = name || shortName(scene?.character) || "?";
   const initial = n.replace(/^(Professor|Dr\.?|Mr\.?|Ms\.?)\s+/i, "").charAt(0).toUpperCase();
-  return `<span class="avatar ${size} bg-${groupKey(scene?.group)}">${scene?.image ? `<img src="/${esc(scene.image)}" alt="">` : esc(initial)}</span>`;
+  return `<span class="avatar ${size} bg-${groupKey(scene?.group)}">${img ? `<img src="/${esc(img)}" alt="">` : esc(initial)}</span>`;
 }
 /** Days in a row with at least one practice, ending today or yesterday. */
 function streakDays(practices) {
@@ -272,7 +278,7 @@ async function renderHome() {
   $("#deskPlans").innerHTML = plans.length
     ? plans.slice(0, 4).map((p) => `
       <div class="desk-row">
-        ${avatar(sceneById(p.sceneId), "sm", shortName(p.character))}
+        ${avatar(sceneById(p.sceneId), "sm", shortName(p.character), p.language)}
         <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(shortName(p.character))} · ${esc(langName(p.language))}</div></div>
         <div class="meta">${t("phoneCode")} <b>${esc(p.code)}</b></div>
         <button class="btn" data-plan="${esc(p.id)}">${t("again")}</button>
@@ -365,7 +371,7 @@ function renderStream(thinking = false) {
   inner.innerHTML = chat.items.map((it, i) => {
     if (it.kind === "user") return `<div class="msg user">${esc(it.text)}</div>`;
     if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${esc(it.text)}</div></div>`;
-    if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm")}
+    if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm", undefined, it.lang)}
         <div class="grow"><div class="title">${esc(it.title)}</div><div class="meta">${esc(it.meta)}</div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
     return "";
   }).join("") + (thinking ? `<div class="msg ai typing"><span class="bot">${BOT}</span><div class="body">${t("thinking")}</div></div>` : "");
@@ -393,7 +399,7 @@ async function sendToPlanner(text) {
       chat.proposal = out.proposal; chat.proposalEdited = false; chat.plan = null;
       chat.title = out.proposal.title || chat.title;
       const s = sceneById(out.proposal.sceneId);
-      chat.items.push({ kind: "card", view: "setup", sceneId: out.proposal.sceneId, title: out.proposal.title, meta: `${out.proposal.character} · ${langName(out.proposal.language)} · ${t("tapToAdjust")}` });
+      chat.items.push({ kind: "card", view: "setup", sceneId: out.proposal.sceneId, lang: out.proposal.language, title: out.proposal.title, meta: `${out.proposal.character} · ${langName(out.proposal.language)} · ${t("tapToAdjust")}` });
       panel = { view: "setup" };
     }
   } catch (err) {
@@ -432,7 +438,7 @@ function setupHtml() {
   const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${p[name] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const phone = status.phone?.number;
   return `<div class="app-body">
-    <div class="cast tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "lg", shortName(p.character))}<div><div class="title">${esc(shortName(p.character))}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div></div>
+    <div class="cast tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "lg", shortName(p.character), p.language)}<div><div class="title">${esc(shortName(p.character))}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div></div>
     <div class="field"><label>${t("fScene")}</label><select name="sceneId">${scenes.map((x) => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(sceneTitle(x))}</option>`).join("")}</select></div>
     <div class="field"><label>${t("fName")}</label><input name="title" value="${esc(p.title)}"></div>
     <div class="field"><label>${t("fWho")}</label><input name="character" value="${esc(p.character)}"></div>
@@ -482,7 +488,7 @@ function bindSetup() {
   };
   $("#startWeb").onclick = async () => {
     const plan = await ensurePlan();
-    chat.items.push({ kind: "card", view: "room", sceneId: plan.sceneId, title: t("practising", plan.title), meta: `${plan.character} · ${t("inBrowser")}` });
+    chat.items.push({ kind: "card", view: "room", sceneId: plan.sceneId, lang: plan.language, title: t("practising", plan.title), meta: `${plan.character} · ${t("inBrowser")}` });
     saveChat();
     panel = { view: "room" };
     room.start(plan);
@@ -506,7 +512,7 @@ function feedbackHtml(r) {
   const lines = room.lines.filter((l) => l.who === "caller").length;
   const mins = room.startedAt ? Math.max(1, Math.round((Date.now() - room.startedAt) / 60000)) : 1;
   return `<div class="confetti" id="confetti"></div><div class="app-body">
-    <div class="celebrate">${art.celebrate ? `<img class="trophy" src="/${esc(art.celebrate)}" alt="">` : avatar(scene, "lg", shortName(room.plan?.character))}
+    <div class="celebrate">${art.celebrate ? `<img class="trophy" src="/${esc(art.celebrate)}" alt="">` : avatar(scene, "lg", shortName(room.plan?.character), room.plan?.language)}
       <h3>${t("callComplete")}</h3><div class="meta" style="color:var(--sub);font-size:13.5px">${t("callWith", esc(shortName(room.plan?.character)))}</div>
       <div class="stats"><div class="stat"><b>${mins}</b><span>${t("minutesStat")}</span></div><div class="stat"><b>${lines}</b><span>${t("linesStat")}</span></div>${r.feedback ? `<div class="stat"><b>3</b><span>${t("newPhrases")}</span></div>` : ""}</div>
     </div>
@@ -582,7 +588,7 @@ const room = {
     }
     if (msg.type === "feedback") {
       this.active = false; this.stopMic(); this.stopCam(); clearInterval(this.timer); try { speechSynthesis.cancel(); } catch {}
-      chat.items.push({ kind: "card", view: "feedback", callSid: msg.callSid, sceneId: this.plan?.sceneId, title: t("feedbackFor", this.title), meta: msg.feedback?.summary || t("finished") });
+      chat.items.push({ kind: "card", view: "feedback", callSid: msg.callSid, sceneId: this.plan?.sceneId, lang: this.plan?.language, title: t("feedbackFor", this.title), meta: msg.feedback?.summary || t("finished") });
       saveChat();
       panel = { view: "feedback", result: msg };
       if (location.hash.startsWith("#/chat")) renderChat();
@@ -692,13 +698,14 @@ const room = {
   animate(on) {
     clearTimeout(this.mouth); this.mouth = null;
     const imgs = document.querySelectorAll("#portrait img");
-    const show = (name) => imgs.forEach((im) => im.classList.toggle("on", im.dataset.f === name || (name === "talk" && !this.scene?.talk && im.dataset.f === "base")));
-    if (on && this.scene?.talk) {
+    const show = (name) => imgs.forEach((im) => im.classList.toggle("on", im.dataset.f === name || (name === "talk" && !a.talk && im.dataset.f === "base")));
+    const a = artFor(this.scene, this.plan?.language);
+    if (on && a.talk) {
       let open = false;
       const tick = () => { open = !open; show(open ? "talk" : "base"); this.mouth = setTimeout(tick, open ? 110 + Math.random() * 90 : 90 + Math.random() * 140); };
       tick();
     } else show("base");
-    if (!this.blinker && this.scene?.blink) {
+    if (!this.blinker && a.blink) {
       const blink = () => {
         if (!this.mouth && $("#portrait")) { show("blink"); setTimeout(() => !this.mouth && show("base"), 140); }
         this.blinker = setTimeout(blink, 2800 + Math.random() * 2600);
@@ -724,7 +731,7 @@ const room = {
     }[this.state] || "";
   },
   html() {
-    const s = this.scene;
+    const s = { ...this.scene, ...artFor(this.scene, this.plan.language) };
     const frames = s?.image
       ? `<img data-f="base" class="on" src="/${esc(s.image)}" alt="">${s.talk ? `<img data-f="talk" src="/${esc(s.talk)}" alt="">` : ""}${s.blink ? `<img data-f="blink" src="/${esc(s.blink)}" alt="">` : ""}`
       : `<div class="fallback bg-${groupKey(s?.group)}">${esc(shortName(this.plan.character).charAt(0))}</div>`;

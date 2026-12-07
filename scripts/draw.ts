@@ -26,6 +26,8 @@ const CAST: Record<string, { bg: string; who: string }> = {
   interview: { bg: "soft periwinkle blue", who: "Dana, a friendly hiring manager in her mid thirties, short dark bob, teal blazer over a white t-shirt, tiny headset microphone" },
   "school-interview": { bg: "soft periwinkle blue", who: "Helen, a warm admissions professor in her fifties, Latina, silver-streaked hair in a bun, round glasses, mustard cardigan" },
   "language-cafe": { bg: "soft mint green", who: "a cheerful young café host in their twenties, striped shirt with a little apron, a pencil behind the ear" },
+  // Language variants of a scene's character: "<scene>--<lang>" (used when the practice is in that language).
+  "language-cafe--ja": { bg: "soft mint green", who: "Yui, a cheerful young café host at a small café in Tokyo, Japanese, neat short bob with bangs, crisp white shirt with a dark navy apron, a small blank name badge, a warm welcoming smile" },
   "small-talk": { bg: "soft butter yellow", who: "Sam, an easygoing new neighbour in their late twenties, curly hair, cozy orange hoodie" },
   "first-date": { bg: "soft blush pink", who: "Alex, a young adult in their late twenties, shy friendly smile, light denim jacket, gender-neutral look" },
   "tough-call": { bg: "soft blush pink", who: "Morgan, a busy landlord in their late forties, rolled-up shirt sleeves, reading glasses pushed up on the head, a fair but slightly skeptical look" },

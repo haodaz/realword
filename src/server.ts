@@ -77,6 +77,17 @@ function recentPractices() {
     }));
 }
 
+
+/** Language-specific artwork for a scene's character, keyed by language (e.g. "ja"). */
+function languageVariants(id: string, img: (name: string) => string | undefined) {
+  const dir = join(PUBLIC_DIR, "img");
+  if (!existsSync(dir)) return {};
+  const langs = readdirSync(dir)
+    .map((f) => f.startsWith(id + "--") ? f.slice(id.length + 2).replace(/\.(webp|png|jpg)$/, "") : "")
+    .filter((l) => /^[a-z]{2,3}$/.test(l));
+  return Object.fromEntries(langs.map((l) => [l, { image: img(id + "--" + l), talk: img(id + "--" + l + "-talk") ?? null, blink: img(id + "--" + l + "-blink") ?? null }]));
+}
+
 const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 
 function serveStatic(pathname: string, res: ServerResponse) {
@@ -124,6 +135,8 @@ const server = createServer(async (req, res) => {
           // Video-call frames: neutral, mouth open (talking), eyes closed (blink).
           image: img(s.id) ?? null, talk: img(`${s.id}-talk`) ?? null, blink: img(`${s.id}-blink`) ?? null,
           cover: img(`cover-${s.id}`) ?? null,
+          // Language variants: img/<id>--<lang>.webp (+ -talk, -blink), e.g. a Tokyo host for Japanese.
+          variants: languageVariants(s.id, img),
         })),
         art: Object.fromEntries(["hero", "empty", "celebrate", "feature-ai", "feature-scenes", "feature-phone"].map((k) => [k, img(k) ?? null])),
       });
