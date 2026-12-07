@@ -12,9 +12,16 @@ export async function cutout(file: string) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width: w, height: h } = info;
   const bg = new Uint8Array(w * h);
+  // Background colour = median of the border pixels (handles off-white and slightly grey backdrops).
+  const border: number[][] = [];
+  for (let x = 0; x < w; x += 4) for (const y of [0, h - 1]) { const i = (y * w + x) * 4; border.push([data[i], data[i + 1], data[i + 2]]); }
+  for (let y = 0; y < h; y += 4) for (const x of [0, w - 1]) { const i = (y * w + x) * 4; border.push([data[i], data[i + 1], data[i + 2]]); }
+  const med = [0, 1, 2].map((c) => border.map((p) => p[c]).sort((p, q) => p - q)[border.length >> 1]);
   const isBg = (i: number) => {
     const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
-    return Math.min(r, g, b) >= NEAR_WHITE && Math.max(r, g, b) - Math.min(r, g, b) <= MAX_CHROMA;
+    const near = Math.abs(r - med[0]) + Math.abs(g - med[1]) + Math.abs(b - med[2]) <= 42;
+    const white = Math.min(r, g, b) >= NEAR_WHITE && Math.max(r, g, b) - Math.min(r, g, b) <= MAX_CHROMA;
+    return (near || white) && Math.min(r, g, b) >= 170;
   };
   const stack: number[] = [];
   for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
