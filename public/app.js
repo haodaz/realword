@@ -21,6 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
+    castTitle: "Meet your cast", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the call <em>before it counts.</em>", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -42,7 +43,7 @@ const T = {
     fSituationHint: "The character uses this. Write it in any language.", fLevel: "How hard", gentle: "Gentle", realistic: "Realistic", tough: "Tough",
     fPace: "Pace", normal: "Normal", slow: "Slower, simpler", fCallLang: "Call language", fFeedbackLang: "Feedback language", fGreeting: "First line",
     phoneReady: (n) => `: call ${n} and type it on the keypad.`, phoneLater: ". Phone calls start once the phone number is set up; the browser works now.",
-    startWeb: "Start in browser", byPhone: "Practise by phone", codeShown: "Phone code shown",
+    startWeb: "Start video call", byPhone: "Practise by phone", codeShown: "Phone code shown",
     practising: (t) => `Practising: ${t}`, inBrowser: "in the browser", feedbackFor: (t) => `Feedback: ${t}`, finished: "Practice finished",
     writing: "Writing your feedback…", tooShort: "The practice was too short for feedback. Try saying a few things next time.",
     saidWell: "Said well", sayDifferently: "Say it differently", phrases: "Phrases to practise", cost: (c) => `Estimated cost of this practice: $${c}`,
@@ -65,6 +66,7 @@ const T = {
     ],
   },
   zh: {
+    castTitle: "认识你的练习对象", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的电话，<em>先彩排一遍。</em>", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "彩排热线 · Rehearsal Line", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
@@ -86,7 +88,7 @@ const T = {
     fSituationHint: "角色会用到这些信息。用中文写就可以。", fLevel: "难度", gentle: "温和", realistic: "真实", tough: "严格",
     fPace: "语速", normal: "正常", slow: "慢一点、简单一点", fCallLang: "通话语言", fFeedbackLang: "反馈语言", fGreeting: "对方的第一句话",
     phoneReady: (n) => `：拨打 ${n}，在键盘上输入这个码。`, phoneLater: "。电话号码设置好以后就能打电话练；现在可以先在网页上练。",
-    startWeb: "在网页上开始", byPhone: "用电话练", codeShown: "已显示电话码",
+    startWeb: "开始视频练习", byPhone: "用电话练", codeShown: "已显示电话码",
     practising: (t) => `练习中：${t}`, inBrowser: "网页", feedbackFor: (t) => `反馈：${t}`, finished: "练习结束",
     writing: "正在写反馈…", tooShort: "这次练习太短，写不了反馈。下次多说几句试试。",
     saidWell: "说得好的一句", sayDifferently: "可以换个说法", phrases: "值得练的短语", cost: (c) => `这次练习的估算花费：$${c}`,
@@ -142,6 +144,7 @@ const ago = (iso) => {
 };
 
 let scenes = [];
+let art = {};
 let languages = [];
 let status = {};
 const sceneById = (id) => scenes.find((s) => s.id === id);
@@ -189,25 +192,50 @@ async function route() {
 }
 
 // ---------- home ----------
+const shortName = (character = "") => character.split(/[,、，]/)[0].trim();
+const roleOf = (character = "") => character.split(/[,、，]/).slice(1).join(", ").trim();
+const groupKey = (g = "") => g.split(" ")[0] || "Interviews";
+function avatar(scene, size = "md", name) {
+  const n = name || shortName(scene?.character) || "?";
+  const initial = n.replace(/^(Professor|Dr\.?|Mr\.?|Ms\.?)\s+/i, "").charAt(0).toUpperCase();
+  return `<span class="avatar ${size} bg-${groupKey(scene?.group)}">${scene?.image ? `<img src="/${esc(scene.image)}" alt="">` : esc(initial)}</span>`;
+}
+/** Days in a row with at least one practice, ending today or yesterday. */
+function streakDays(practices) {
+  const days = new Set(practices.map((p) => new Date(p.startedAt).toDateString()));
+  let n = 0;
+  const d = new Date();
+  if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+  while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const flame = '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.8 2.4-5 .3 1.6 1 2.6 2.1 3.1C11 8.6 11 5.8 12 3z"/></svg>';
+const STARTER_SCENES = ["interview", "language-cafe", "tough-call"];
+
 async function renderHome() {
   const starters = t("starters");
   main.innerHTML = `
   <div class="home">
-    <section class="home-hero"><div class="home-inner">
-      <div class="eyebrow">${t("eyebrow")}</div>
-      <h1>${t("heroTitle")}</h1>
-      <div class="composer">
-        <textarea id="homeInput" rows="2" placeholder="${esc(t("heroPlaceholder"))}"></textarea>
-        <div class="composer-bar">
-          <a class="chip" href="#/scenes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>${t("pickScene")}</a>
-          <span class="spacer"></span>
-          <button class="send" id="homeSend" disabled aria-label="${t("send")}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <section class="home-hero"><div class="home-inner ${art.hero ? "" : "no-art"}">
+      <div>
+        <div class="hero-top"><span class="eyebrow">${t("eyebrow")}</span><span id="streak"></span></div>
+        <h1>${t("heroTitleHtml")}</h1>
+        <div class="composer">
+          <textarea id="homeInput" rows="2" placeholder="${esc(t("heroPlaceholder"))}"></textarea>
+          <div class="composer-bar">
+            <a class="chip" href="#/scenes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>${t("pickScene")}</a>
+            <span class="spacer"></span>
+            <button class="send" id="homeSend" disabled aria-label="${t("send")}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          </div>
         </div>
+        <div class="starters">${starters.map((s, i) => `<button class="starter" data-i="${i}">${avatar(sceneById(STARTER_SCENES[i]), "sm")}<div><b>${esc(s.title)}</b><span class="d">${esc(s.text.length > 46 ? s.text.slice(0, 46) + "…" : s.text)}</span></div></button>`).join("")}</div>
       </div>
-      <div class="starters">${starters.map((s, i) => `<button class="starter" data-i="${i}"><b>${esc(s.title)}</b><span>${esc(s.text.length > 64 ? s.text.slice(0, 64) + "…" : s.text)}</span></button>`).join("")}</div>
+      ${art.hero ? `<div class="hero-art"><img src="/${esc(art.hero)}" alt=""></div>` : ""}
     </div></section>
     <section class="desk">
-      <h2>${t("recent")} <a href="#/scenes">${t("allScenes")}</a></h2>
+      <h2>${t("castTitle")} <a href="#/scenes">${t("allScenes")}</a></h2>
+      <div class="people">${scenes.map((s) => `<button class="person" data-scene="${esc(s.id)}">${avatar(s, "lg")}<div class="n">${esc(shortName(s.character))}</div><div class="r">${esc(sceneTitle(s))}</div></button>`).join("")}</div>
+      <h2>${t("recent")}</h2>
       <div class="desk-list" id="deskRecent"><div class="muted-box">${t("loading")}</div></div>
       <h2>${t("saved")}</h2>
       <div class="desk-list" id="deskPlans"></div>
@@ -219,12 +247,15 @@ async function renderHome() {
   send.onclick = () => input.value.trim() && go(input.value.trim());
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
   document.querySelectorAll(".starter").forEach((b) => (b.onclick = () => go(starters[b.dataset.i].text)));
+  document.querySelectorAll(".person").forEach((b) => (b.onclick = () => { location.hash = `#/chat?new=1&scene=${b.dataset.scene}`; }));
 
   const recent = await refreshRecent();
+  const streak = streakDays(recent);
+  if (streak) $("#streak").innerHTML = `<span class="streak">${flame}${t("streak", streak)}</span>`;
   $("#deskRecent").innerHTML = recent.length
     ? recent.slice(0, 5).map((p) => `
       <a class="desk-row" href="#/practice/${esc(p.callSid)}">
-        ${sceneIcon(sceneById(p.scene))}
+        ${avatar(sceneById(p.scene), "sm")}
         <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(p.summary || t("noFeedbackShort"))}</div></div>
         <div class="meta">${p.channel === "web" ? t("browser") : t("phone")} · ${ago(p.startedAt)}</div>
       </a>`).join("")
@@ -233,8 +264,8 @@ async function renderHome() {
   $("#deskPlans").innerHTML = plans.length
     ? plans.slice(0, 4).map((p) => `
       <div class="desk-row">
-        ${sceneIcon(sceneById(p.sceneId))}
-        <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(p.character)} · ${esc(langName(p.language))}</div></div>
+        ${avatar(sceneById(p.sceneId), "sm", shortName(p.character))}
+        <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(shortName(p.character))} · ${esc(langName(p.language))}</div></div>
         <div class="meta">${t("phoneCode")} <b>${esc(p.code)}</b></div>
         <button class="btn" data-plan="${esc(p.id)}">${t("again")}</button>
       </div>`).join("")
@@ -259,8 +290,9 @@ function renderScenes() {
     ${groups.map((g) => `
       <div class="shelf"><h3>${esc(groupName(g))}</h3><div class="grid">
         ${scenes.filter((s) => s.group === g).map((s) => `
-          <button class="scard" data-scene="${esc(s.id)}">${sceneIcon(s)}
-            <div><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div><div class="who">${esc(s.character)} · ${esc(langName(s.language))}</div></div>
+          <button class="scard" data-scene="${esc(s.id)}">
+            <div class="cover tint-${groupKey(s.group)}">${avatar(s, "lg")}<div><div class="who">${esc(shortName(s.character))}</div><div class="lang">${esc(roleOf(s.character))} · ${esc(langName(s.language))}</div></div></div>
+            <div class="body"><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div></div>
           </button>`).join("")}
       </div></div>`).join("")}
   </div></div>`;
@@ -279,6 +311,7 @@ function startManual(sceneId) {
 }
 
 // ---------- conversation ----------
+const BOT = '<svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3"/></svg>';
 function renderChat() {
   main.innerHTML = `
   <div class="convo">
@@ -318,16 +351,16 @@ function renderStream(thinking = false) {
   const inner = $("#streamInner");
   if (!inner) return;
   if (!chat.items.length && !thinking) {
-    inner.innerHTML = `<div class="empty-chat"><h2>${t("emptyChatTitle")}</h2><p>${t("emptyChatText")}</p></div>`;
+    inner.innerHTML = `<div class="empty-chat">${art.empty ? `<div class="art"><img src="/${esc(art.empty)}" alt=""></div>` : ""}<h2>${t("emptyChatTitle")}</h2><p>${t("emptyChatText")}</p></div>`;
     return;
   }
   inner.innerHTML = chat.items.map((it, i) => {
     if (it.kind === "user") return `<div class="msg user">${esc(it.text)}</div>`;
-    if (it.kind === "ai") return `<div class="msg ai"><div class="who">${t("planner")}</div>${esc(it.text)}</div>`;
-    if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${sceneIcon(sceneById(it.sceneId))}
+    if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${esc(it.text)}</div></div>`;
+    if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm")}
         <div class="grow"><div class="title">${esc(it.title)}</div><div class="meta">${esc(it.meta)}</div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
     return "";
-  }).join("") + (thinking ? `<div class="msg ai typing"><div class="who">${t("planner")}</div>${t("thinking")}</div>` : "");
+  }).join("") + (thinking ? `<div class="msg ai typing"><span class="bot">${BOT}</span><div class="body">${t("thinking")}</div></div>` : "");
   inner.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => {
     const it = chat.items[b.dataset.i];
     if (it.view === "feedback" && it.callSid) { location.hash = `#/practice/${it.callSid}`; return; }
@@ -368,7 +401,7 @@ function renderPanel() {
   const head = (title, extra = "") => `<div class="app-head"><div class="t">${esc(title)}</div>${extra}
     <button class="icon-btn" id="closePanel" title="${t("closePanel")}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   if (panel.view === "setup") app.innerHTML = head(t("setupTitle")) + setupHtml();
-  if (panel.view === "room") app.innerHTML = head(t("practiceTitle"), `<span style="font-size:12.5px;color:var(--sub)">${esc(room.title || "")}</span>`) + room.html();
+  if (panel.view === "room") app.innerHTML = room.html();
   if (panel.view === "feedback") app.innerHTML = head(t("feedbackTitle")) + feedbackHtml(panel.result);
   $("#closePanel").onclick = () => {
     if (panel.view === "room" && room.active && !confirm(t("hangUpConfirm"))) return;
@@ -391,7 +424,7 @@ function setupHtml() {
   const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${p[name] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const phone = status.phone?.number;
   return `<div class="app-body">
-    <div class="scene-head">${sceneIcon(s)}<div><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div></div></div>
+    <div class="cast tint-${groupKey(s.group)}">${avatar(s, "lg", shortName(p.character))}<div><div class="title">${esc(shortName(p.character))}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div>
     <div class="field"><label>${t("fScene")}</label><select name="sceneId">${scenes.map((x) => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(sceneTitle(x))}</option>`).join("")}</select></div>
     <div class="field"><label>${t("fName")}</label><input name="title" value="${esc(p.title)}"></div>
     <div class="field"><label>${t("fWho")}</label><input name="character" value="${esc(p.character)}"></div>
@@ -408,8 +441,8 @@ function setupHtml() {
     ${chat.plan ? `<div class="phone-note">${t("phoneCode")} <b>${esc(chat.plan.code)}</b>${phone ? t("phoneReady", esc(phone)) : t("phoneLater")}</div>` : ""}
   </div>
   <div class="app-foot">
-    <button class="btn primary" id="startWeb"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>${t("startWeb")}</button>
-    <button class="btn" id="getCode"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${chat.plan ? t("codeShown") : t("byPhone")}</button>
+    <button class="btn primary big" id="startWeb"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>${t("startWeb")}</button>
+    <button class="btn big" id="getCode"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${chat.plan ? t("codeShown") : t("byPhone")}</button>
   </div>`;
 }
 
@@ -461,23 +494,52 @@ function feedbackBody(r) {
 }
 function feedbackHtml(r) {
   if (!r) return `<div class="app-body"><div class="muted-box">${t("writing")}</div></div>`;
-  return `<div class="app-body">${feedbackBody(r)}<div class="fb-cost">${t("cost", Number(r.total || 0).toFixed(3))}</div></div>
-  <div class="app-foot"><button class="btn primary" id="again">${t("again")}</button><a class="btn" href="#/practice/${esc(r.callSid)}">${t("fullTranscript")}</a></div>`;
+  const scene = sceneById(room.plan?.sceneId);
+  const lines = room.lines.filter((l) => l.who === "caller").length;
+  const mins = room.startedAt ? Math.max(1, Math.round((Date.now() - room.startedAt) / 60000)) : 1;
+  return `<div class="confetti" id="confetti"></div><div class="app-body">
+    <div class="celebrate">${avatar(scene, "lg", shortName(room.plan?.character))}
+      <h3>${t("callComplete")}</h3><div class="meta" style="color:var(--sub);font-size:13.5px">${t("callWith", esc(shortName(room.plan?.character)))}</div>
+      <div class="stats"><div class="stat"><b>${mins}</b><span>${t("minutesStat")}</span></div><div class="stat"><b>${lines}</b><span>${t("linesStat")}</span></div>${r.feedback ? `<div class="stat"><b>3</b><span>${t("newPhrases")}</span></div>` : ""}</div>
+    </div>
+    ${feedbackBody(r)}<div class="fb-cost">${t("cost", Number(r.total || 0).toFixed(3))}</div></div>
+  <div class="app-foot"><button class="btn primary big" id="again">${t("again")}</button><a class="btn big" href="#/practice/${esc(r.callSid)}">${t("fullTranscript")}</a></div>`;
 }
 function bindFeedback() {
   const again = $("#again");
   if (again) again.onclick = () => { panel = { view: "setup" }; renderChat(); };
+  const box = $("#confetti");
+  if (box && !panel.celebrated) {
+    panel.celebrated = true;
+    const colors = ["#ff5b3a", "#ffb020", "#3e63ff", "#16a56f", "#e2458f"];
+    box.innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${Math.random() * 0.5}s"></i>`).join("");
+  }
 }
 
-// ---------- practice room: browser voice through the same engine as the phone ----------
+// ---------- practice room: a video-call screen in the browser ----------
+// Same conversation engine as the phone line; the browser does listening
+// (speech recognition) and speaking (speech synthesis), and the character's
+// portrait moves its mouth while it talks.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const ICON = {
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  micOff: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></svg>',
+  cam: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>',
+  cut: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/></svg>',
+  coach: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path d="M9.5 20h5"/></svg>',
+  slow: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 3h4"/></svg>',
+  hang: '<svg viewBox="0 0 24 24"><path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a10 10 0 0 0-6 0v2.5l-3.6 1.8z"/></svg>',
+  person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
 const room = {
-  active: false, ws: null, plan: null, title: "", lang: "", lines: [], interim: "", state: "connecting",
+  active: false, ws: null, plan: null, scene: null, title: "", lang: "", lines: [], interim: "", state: "connecting",
   spoken: [], speakingReply: false, buffer: "", recog: null, micOn: false, micPaused: false, overlap: store.get("rl.overlap", false),
+  cam: null, startedAt: 0, timer: null, mouth: null, blinker: null,
 
   start(plan) {
     this.stop();
-    Object.assign(this, { active: true, plan, title: plan.title, lang: plan.language, lines: [], interim: "", state: "connecting", spoken: [], buffer: "", speakingReply: false });
+    Object.assign(this, { active: true, plan, scene: sceneById(plan.sceneId), title: plan.title, lang: plan.language, lines: [], interim: "", state: "connecting", spoken: [], buffer: "", speakingReply: false, startedAt: 0 });
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/practice`);
     this.ws = ws;
     ws.onopen = () => ws.send(JSON.stringify({ type: "setup", customParameters: { plan: plan.id } }));
@@ -485,9 +547,15 @@ const room = {
     ws.onclose = () => { if (this.ws === ws) { this.active = false; this.setState("ended"); } };
   },
   onMessage(msg) {
-    if (msg.type === "started") { this.setState("ready"); return; }
+    if (msg.type === "started") {
+      this.startedAt = Date.now();
+      clearInterval(this.timer);
+      this.timer = setInterval(() => { const el = $("#callTimer"); if (el) el.textContent = this.clock(); }, 1000);
+      this.setState("ready");
+      if (SR && store.get("rl.autoMic", true)) this.startMic();
+      return;
+    }
     if (msg.type === "language") {
-      // The call switched language: listen and speak in the new one.
       this.lang = msg.ttsLanguage || msg.transcriptionLanguage || this.lang;
       if (this.recog) { this.recog.lang = this.lang; if (this.micOn) { try { this.recog.stop(); } catch {} } }
       const sel = $("#switchLang"); if (sel) sel.value = this.lang;
@@ -505,12 +573,16 @@ const room = {
       return;
     }
     if (msg.type === "feedback") {
-      this.active = false; this.stopMic(); speechSynthesis.cancel();
+      this.active = false; this.stopMic(); this.stopCam(); clearInterval(this.timer); try { speechSynthesis.cancel(); } catch {}
       chat.items.push({ kind: "card", view: "feedback", callSid: msg.callSid, sceneId: this.plan?.sceneId, title: t("feedbackFor", this.title), meta: msg.feedback?.summary || t("finished") });
       saveChat();
       panel = { view: "feedback", result: msg };
       if (location.hash.startsWith("#/chat")) renderChat();
     }
+  },
+  clock() {
+    const s = Math.floor((Date.now() - this.startedAt) / 1000);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   },
   // Speak whole sentences as they arrive, so speech starts before the reply is complete.
   flushSpeech(final) {
@@ -531,8 +603,9 @@ const room = {
     speechSynthesis.speak(u);
   },
   cutIn() {
-    if (!speechSynthesis.speaking && !this.speakingReply) return;
-    speechSynthesis.cancel();
+    const talking = ("speechSynthesis" in window && speechSynthesis.speaking) || this.speakingReply;
+    if (!talking) return;
+    try { speechSynthesis.cancel(); } catch {}
     this.buffer = "";
     const heard = this.spoken.join(" ");
     const line = [...this.lines].reverse().find((l) => l.who !== "caller");
@@ -558,15 +631,17 @@ const room = {
   send(m) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); },
   hangup() {
     if (!this.active) return;
-    speechSynthesis.cancel(); this.stopMic();
+    try { speechSynthesis.cancel(); } catch {}
+    this.stopMic(); this.stopCam();
     this.setState("ending");
     this.send({ type: "hangup" });
   },
   stop() {
     if (this.ws) { try { this.ws.close(); } catch {} }
-    this.ws = null; this.active = false; this.stopMic(); try { speechSynthesis.cancel(); } catch {}
+    this.ws = null; this.active = false; this.stopMic(); this.stopCam(); clearInterval(this.timer); this.animate(false);
+    try { speechSynthesis.cancel(); } catch {}
   },
-  // microphone (browser speech recognition)
+  // ---- microphone (browser speech recognition) ----
   startMic() {
     if (!SR) return;
     if (!this.recog) {
@@ -580,79 +655,140 @@ const room = {
           else interim += res[0].transcript;
         }
         if (interim && this.overlap && speechSynthesis.speaking && interim.trim().length >= 4) this.cutIn();
-        this.interim = interim; this.paintInterim();
+        this.interim = interim; this.paintCaption();
       };
       r.onend = () => { if (this.micOn && !this.micPaused) { r.lang = this.lang; try { r.start(); } catch {} } };
-      r.onerror = (e) => { if (e.error === "not-allowed") { this.micOn = false; alert(t("micBlocked")); renderPanel(); } };
+      r.onerror = (e) => { if (e.error === "not-allowed") { this.micOn = false; store.set("rl.autoMic", false); alert(t("micBlocked")); renderPanel(); } };
       this.recog = r;
     }
     this.recog.lang = this.lang;
     this.micOn = true; this.micPaused = false;
+    store.set("rl.autoMic", true);
     try { this.recog.start(); } catch {}
     this.setState(speechSynthesis.speaking ? "speaking" : "listening");
+    this.paintDock();
   },
   pauseMic() { if (this.micOn && this.recog) { this.micPaused = true; try { this.recog.stop(); } catch {} } },
   resumeMic() { if (this.micOn && this.micPaused && this.recog) { this.micPaused = false; this.recog.lang = this.lang; try { this.recog.start(); } catch {} } },
-  stopMic() { this.micOn = false; this.micPaused = false; try { this.recog?.stop(); } catch {} },
+  stopMic() { this.micOn = false; this.micPaused = false; try { this.recog?.stop(); } catch {} this.paintDock(); },
+  // ---- your camera, shown only to you (never sent anywhere) ----
+  async toggleCam() {
+    if (this.cam) { this.stopCam(); return; }
+    try {
+      this.cam = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 426 }, audio: false });
+    } catch { this.cam = null; }
+    this.paintSelf(); this.paintDock();
+  },
+  stopCam() { this.cam?.getTracks().forEach((tr) => tr.stop()); this.cam = null; this.paintSelf(); this.paintDock(); },
+  // ---- talking portrait ----
+  animate(on) {
+    clearTimeout(this.mouth); this.mouth = null;
+    const imgs = document.querySelectorAll("#portrait img");
+    const show = (name) => imgs.forEach((im) => im.classList.toggle("on", im.dataset.f === name || (name === "talk" && !this.scene?.talk && im.dataset.f === "base")));
+    if (on && this.scene?.talk) {
+      let open = false;
+      const tick = () => { open = !open; show(open ? "talk" : "base"); this.mouth = setTimeout(tick, open ? 110 + Math.random() * 90 : 90 + Math.random() * 140); };
+      tick();
+    } else show("base");
+    if (!this.blinker && this.scene?.blink) {
+      const blink = () => {
+        if (!this.mouth && $("#portrait")) { show("blink"); setTimeout(() => !this.mouth && show("base"), 140); }
+        this.blinker = setTimeout(blink, 2800 + Math.random() * 2600);
+      };
+      this.blinker = setTimeout(blink, 2000);
+    }
+  },
   setState(s) {
     this.state = s;
     if (s === "listening") this.resumeMic();
-    const el = $("#roomStatus");
-    if (el) el.outerHTML = this.statusHtml();
+    const face = $("#face");
+    if (face) face.className = `face ${s === "speaking" ? "speaking" : s === "listening" && this.micOn ? "listening" : ""}`;
+    const st = $("#callStatus");
+    if (st) st.textContent = this.statusText();
+    this.animate(s === "speaking");
   },
-  statusHtml() {
-    const name = this.plan?.character?.split(/[,、，]/)[0] ?? t("character");
-    const text = {
-      connecting: [t("connecting"), ""], ready: [t("connected"), t("pickingUp")],
-      speaking: [t("isTalking", name), this.overlap ? t("talkOver") : t("pressCut")],
-      listening: [this.micOn ? t("yourTurnListening") : t("yourTurn"), this.micOn ? t("speakNaturally") : (SR ? t("micOrType") : t("cantListen"))],
-      ending: [t("hangingUp"), t("writing")], ended: [t("callEnded"), ""],
-    }[this.state] || ["", ""];
-    const cls = this.state === "speaking" ? "speaking" : this.state === "listening" && this.micOn ? "listening" : "";
-    return `<div class="room-status" id="roomStatus"><span class="pulse ${cls}"></span><div class="s">${esc(text[0])}<small>${esc(text[1])}</small></div></div>`;
+  statusText() {
+    return {
+      connecting: t("connecting"), ready: t("pickingUp"),
+      speaking: this.overlap ? t("talkOver") : t("pressCut"),
+      listening: this.micOn ? t("yourTurnListening") : (SR ? t("micOrType") : t("cantListen")),
+      ending: t("writing"), ended: t("callEnded"),
+    }[this.state] || "";
   },
   html() {
-    return `<div class="app-body"><div class="room">
-      ${this.statusHtml()}
-      <div class="transcript" id="transcript"></div>
-      <div class="interim" id="interim"></div>
-      <div class="room-input"><input id="typeLine" placeholder="${esc(t("typeLine"))}"><button class="btn" id="typeSend">${t("say")}</button></div>
-      <div class="room-tools"><span>${t("switchLang")}</span><select id="switchLang">${langOptions(this.lang)}</select></div>
+    const s = this.scene;
+    const frames = s?.image
+      ? `<img data-f="base" class="on" src="/${esc(s.image)}" alt="">${s.talk ? `<img data-f="talk" src="/${esc(s.talk)}" alt="">` : ""}${s.blink ? `<img data-f="blink" src="/${esc(s.blink)}" alt="">` : ""}`
+      : `<div class="fallback bg-${groupKey(s?.group)}">${esc(shortName(this.plan.character).charAt(0))}</div>`;
+    return `<div class="call">
+      <div class="call-top"><span class="dot"></span><span class="grow">${esc(this.title)}</span><span id="callTimer">${this.startedAt ? this.clock() : "00:00"}</span>
+        <button class="x" id="closePanel" title="${t("closePanel")}">${ICON.close}</button></div>
+      <div class="stage">
+        <div class="selfview" id="selfview"></div>
+        <div class="face" id="face"><div class="ring"></div><div class="portrait" id="portrait">${frames}</div></div>
+        <div class="who-big"><div class="n">${esc(shortName(this.plan.character))}</div><div class="r" id="callStatus">${esc(this.statusText())}</div></div>
+        <div class="caption" id="caption"></div>
+      </div>
+      <div class="call-log" id="callLog"></div>
+      <div class="call-input"><input id="typeLine" placeholder="${esc(t("typeLine"))}"><select id="switchLang" title="${t("switchLang")}">${langOptions(this.lang)}</select></div>
+      <div class="dock" id="dock"></div>
       <label class="toggle"><input type="checkbox" id="overlap" ${this.overlap ? "checked" : ""}> ${t("headphones")}</label>
-    </div></div>
-    <div class="app-foot">
-      ${SR ? `<button class="btn ${this.micOn ? "" : "primary"}" id="mic">${this.micOn ? t("micOff") : t("micOn")}</button>` : ""}
-      <button class="btn" id="cut">${t("cutIn")}</button>
-      <button class="btn" id="coach">${t("coachBtn")}</button>
-      <button class="btn" id="slower">${t("slower")}</button>
-      <span style="flex:1"></span>
-      <button class="btn danger" id="hang">${t("hangUp")}</button>
     </div>`;
   },
-  bind() {
-    this.paint();
-    const typed = $("#typeLine");
-    const sendTyped = () => { this.caller(typed.value); typed.value = ""; };
-    $("#typeSend").onclick = sendTyped;
-    typed.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) sendTyped(); };
+  dockHtml() {
+    const b = (id, icon, label, cls = "") => `<button class="round ${cls}" id="${id}"><span class="b">${icon}</span>${label}</button>`;
+    return (SR ? b("mic", this.micOn ? ICON.mic : ICON.micOff, this.micOn ? t("micOff") : t("micOn"), this.micOn ? "" : "on") : "")
+      + b("camBtn", ICON.cam, t("camera"), this.cam ? "on" : "")
+      + b("cut", ICON.cut, t("cutIn"))
+      + b("coach", ICON.coach, t("coachBtn"))
+      + b("slower", ICON.slow, t("slower"))
+      + b("hang", ICON.hang, t("hangUp"), "hang");
+  },
+  paintDock() {
+    const dock = $("#dock");
+    if (!dock) return;
+    dock.innerHTML = this.dockHtml();
     const mic = $("#mic");
-    if (mic) mic.onclick = () => { this.micOn ? this.stopMic() : this.startMic(); renderPanel(); };
+    if (mic) mic.onclick = () => (this.micOn ? this.stopMic() : this.startMic());
+    $("#camBtn").onclick = () => this.toggleCam();
     $("#cut").onclick = () => this.cutIn();
     $("#coach").onclick = () => this.caller(t("coachLine"));
     $("#slower").onclick = () => this.caller(t("slowerLine"));
     $("#hang").onclick = () => this.hangup();
+  },
+  paintSelf() {
+    const el = $("#selfview");
+    if (!el) return;
+    if (this.cam) {
+      el.innerHTML = `<video autoplay muted playsinline></video>`;
+      el.querySelector("video").srcObject = this.cam;
+    } else el.innerHTML = `<div class="off">${ICON.person}</div>`;
+  },
+  bind() {
+    const typed = $("#typeLine");
+    const sendTyped = () => { this.caller(typed.value); typed.value = ""; };
+    typed.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) sendTyped(); };
     $("#switchLang").onchange = (e) => this.switchLanguage(e.target.value);
     $("#overlap").onchange = (e) => { this.overlap = e.target.checked; store.set("rl.overlap", this.overlap); };
+    this.paintDock(); this.paintSelf(); this.paint(); this.setState(this.state);
   },
   paint() {
-    const el = $("#transcript");
-    if (!el) return;
-    const name = esc(this.plan.character.split(/[,、，]/)[0]);
-    el.innerHTML = this.lines.map((l) => `<div class="line ${l.who} ${l.cut ? "cut" : ""}"><div class="who">${l.who === "caller" ? t("you") : l.who === "coach" ? t("coach") : name}</div><span class="bubble">${esc(l.text)}</span></div>`).join("");
-    el.scrollTop = el.scrollHeight;
-    this.paintInterim();
+    const log = $("#callLog");
+    if (!log) return;
+    const name = esc(shortName(this.plan.character));
+    const past = this.lines.slice(0, -1);
+    log.innerHTML = past.map((l) => `<div class="l ${l.who} ${l.cut ? "cut" : ""}"><b>${l.who === "caller" ? t("you") : l.who === "coach" ? t("coach") : name}</b>${esc(l.text)}</div>`).join("");
+    log.scrollTop = log.scrollHeight;
+    this.paintCaption();
   },
-  paintInterim() { const el = $("#interim"); if (el) el.textContent = this.interim; },
+  paintCaption() {
+    const el = $("#caption");
+    if (!el) return;
+    const last = this.lines[this.lines.length - 1];
+    const text = this.interim || last?.text || "";
+    el.textContent = text;
+    el.classList.toggle("you", !!this.interim || last?.who === "caller");
+  },
 };
 
 function pickVoice(lang) {
@@ -671,7 +807,7 @@ async function renderRecord(sid) {
   const r = await api(`/api/practices/${encodeURIComponent(sid)}`).catch(() => null);
   if (!r) { main.innerHTML = `<div class="page"><div class="page-inner"><div class="muted-box">${t("notFound")}</div></div></div>`; return; }
   main.innerHTML = `<div class="page"><div class="page-inner" style="max-width:760px">
-    <div class="scene-head">${sceneIcon(sceneById(r.scene))}<div><h1 style="font-size:22px;margin:0">${esc(r.title || r.scene)}</h1>
+    <div class="cast tint-${groupKey(sceneById(r.scene)?.group)}">${avatar(sceneById(r.scene), "lg")}<div><h1 style="font-size:22px;margin:0">${esc(r.title || r.scene)}</h1>
       <div class="meta">${r.channel === "web" ? t("browser") : t("phone")} · ${new Date(r.startedAt).toLocaleString()} · ${Number(r.minutes || 0).toFixed(1)} ${t("min")}${r.coachCount ? ` · ${t("coachTimes", r.coachCount)}` : ""}</div></div></div>
     ${feedbackBody(r)}
     <h3 style="font-size:14px;color:var(--sub);margin:22px 0 8px">${t("transcript")}</h3>
@@ -688,7 +824,9 @@ async function renderRecord(sid) {
 // ---------- boot ----------
 (async () => {
   applyChrome();
-  [scenes, languages, status] = await Promise.all([api("/api/scenes"), api("/api/languages").catch(() => []), api("/api/status").catch(() => ({}))]);
+  let sceneData;
+  [sceneData, languages, status] = await Promise.all([api("/api/scenes"), api("/api/languages").catch(() => []), api("/api/status").catch(() => ({}))]);
+  scenes = sceneData.scenes; art = sceneData.art || {};
   if (chat.proposal && !panel && location.hash.startsWith("#/chat")) panel = { view: "setup" };
   addEventListener("hashchange", route);
   route();

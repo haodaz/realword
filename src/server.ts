@@ -77,7 +77,7 @@ function recentPractices() {
     }));
 }
 
-const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 
 function serveStatic(pathname: string, res: ServerResponse) {
   const rel = normalize(pathname === "/" || !extname(pathname) ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
@@ -116,7 +116,16 @@ const server = createServer(async (req, res) => {
 
     // ---- web app API ----
     if (path === "/api/scenes" && req.method === "GET") {
-      return json(res, 200, [...scenes.values()].map(({ brief, ...s }) => s));
+      // Each scene may have a portrait at public/img/<id>.webp|png (drawn by scripts/draw.ts).
+      const img = (id: string) => ["webp", "png", "jpg"].map((e) => `img/${id}.${e}`).find((p) => existsSync(join(PUBLIC_DIR, p)));
+      return json(res, 200, {
+        scenes: [...scenes.values()].map(({ brief, ...s }) => ({
+          ...s,
+          // Video-call frames: neutral, mouth open (talking), eyes closed (blink).
+          image: img(s.id) ?? null, talk: img(`${s.id}-talk`) ?? null, blink: img(`${s.id}-blink`) ?? null,
+        })),
+        art: { hero: img("hero") ?? null, empty: img("empty") ?? null },
+      });
     }
     if (path === "/api/languages" && req.method === "GET") {
       return json(res, 200, LANGUAGES.map(({ code, name, native }) => ({ code, name, native })));

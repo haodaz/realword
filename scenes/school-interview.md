@@ -5,7 +5,7 @@ title: School admissions interview
 blurb: An admissions officer asks why this program, why now, and what you will bring.
 title_zh: 升学面试
 blurb_zh: 招生官问你：为什么选这个项目、为什么是现在、你能带来什么。
-character: Professor Helen Ortiz, admissions committee member
+character: Helen Ortiz, professor on the admissions committee
 language: en-US
 greeting: Hello, this is Helen Ortiz from the admissions committee. Thank you for joining me. Could you start by telling me which program you've applied to?
 feedbackLanguage: English

@@ -11,7 +11,8 @@ Built for people who are not confident speakers, or who speak the language as a 
 - **Feedback after you hang up.** One line you said well, one to say differently, and three phrases to practise, written in your own language.
 - **Any language, and switch mid-call.** Practise in English, Japanese, Spanish, French, Korean, Chinese or German. Say "can we switch to English?" (or pick from the menu) and the character, the voice and the speech recognition all change.
 - **Tell it what you need, or pick it yourself.** A planner agent chats with you (in your language), asks one or two questions and sets up the practice as an editable card. Or open the scene library and fill in the card yourself.
-- **Browser or phone.** Practise right away in the browser (microphone and speaker, or typing), or call the phone number and enter the practice's 4-digit code.
+- **Video call or phone call.** In the browser the practice is a video call: the character's portrait talks and blinks, captions run live, and your own camera shows in a corner (it stays in your browser). Or call the phone number and enter the practice's 4-digit code for a voice-only call.
+- **Made to come back to.** A cast of characters, a daily practice streak and a small celebration after each call.
 
 ## How it works
 
@@ -86,6 +87,15 @@ ConversationRelay needs an upgraded (non-trial) Twilio account.
 ## Usage and cost log
 
 Every call writes `data/calls/<CallSid>.json` (transcript, feedback, token usage) and one line to `data/usage.jsonl` with minutes, tokens and an estimated cost (Twilio list prices plus model prices in `src/config.ts`). The estimate is a guide; your Twilio and Anthropic consoles have the real bill.
+
+## Illustrations
+
+Character portraits (with talking and blinking frames) and decorations are drawn with Gemini by `scripts/draw.ts` (needs `GEMINI_API_KEY`). Without them the app shows coloured initials.
+
+```bash
+npx tsx scripts/draw.ts --list   # image models available to your key
+npx tsx scripts/draw.ts          # draw what's missing into public/img/
+```
 
 ## License
 
