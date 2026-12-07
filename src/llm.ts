@@ -70,6 +70,8 @@ export const FeedbackSchema = z.object({
   say_differently: z.string().describe("One line to say differently: what they said, then a better version."),
   phrases: z.array(z.string()).describe("Exactly three short phrases worth practising for this kind of call."),
   summary: z.string().describe("One or two warm, specific sentences on how the call went."),
+  thinking: z.string().describe("Head: how the content was organised (what came first, structure, clarity, knowledge of the field), with one concrete suggestion."),
+  heart: z.string().describe("Heart: how the speaker listened and looked after the other person (empathy, tone, respect), with one concrete suggestion."),
 });
 export type Feedback = z.infer<typeof FeedbackSchema>;
 
@@ -81,6 +83,8 @@ export async function writeFeedback(prompt: string): Promise<{ feedback: Feedbac
         say_differently: "(mock) \"We did many things\" → \"I built the sign-up flow and cut drop-off by 20%.\"",
         phrases: ["(mock) Could you say more about...", "(mock) In my last role, I...", "(mock) What I learned was..."],
         summary: "(mock) A steady call with clear answers.",
+        thinking: "(mock) You led with the result, which helped.",
+        heart: "(mock) You thanked them warmly.",
       },
       usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
     };

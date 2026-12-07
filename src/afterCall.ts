@@ -24,15 +24,25 @@ export async function afterCall(record: CallRecord, scene: Scene) {
 
   let feedback = null;
   let feedbackUsage: Usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
-  if (callerTurns >= 2) {
+  if (callerTurns >= (scene.mode === "demo" ? 1 : 2)) {
     const transcript = record.turns
       .filter((t) => t.role !== "system")
       .map((t) => `${t.role === "caller" ? "CALLER" : t.role === "coach" ? "COACH" : "CHARACTER"}: ${t.text}`)
       .join("\n");
     try {
-      const out = await writeFeedback(
-        `You are the coach on Rehearsal Line, a phone line where people who are not confident speakers, or who speak ${scene.language.startsWith("en") ? "English" : "this language"} as a second language, rehearse important calls. The caller just practised this scene: "${scene.title}" with ${scene.character}.\n\nThe transcript comes from speech recognition, so ignore small transcription errors. Lines ending in " —" were cut off.\n\n<transcript>\n${transcript}\n</transcript>\n\nWrite short, kind, specific feedback in ${scene.feedbackLanguage}, about the caller's words only. Quote their actual lines. It will be sent as a text message, so keep every field brief.`,
-      );
+      const demo = scene.mode === "demo";
+      const lines = [
+        demo
+          ? `You are the coach on Rehearsal Line, where people learn to speak well in calls that matter. The learner just listened to a demonstration: the AI played ${scene.character} in the scene "${scene.title}", and the learner (CALLER) played the other side and could ask questions.`
+          : `You are the coach on Rehearsal Line, a phone line where people who are not confident speakers, or who speak the language as a second language, rehearse important calls. The caller just practised "${scene.title}" with ${scene.character}.`,
+        "The transcript comes from speech recognition, so ignore small transcription errors. Lines ending in \" —\" were cut off.",
+        `<transcript>\n${transcript}\n</transcript>`,
+        scene.playbook && `How a skilled person handles this kind of call:\n<playbook>\n${scene.playbook}\n</playbook>`,
+        demo
+          ? `Write short, specific notes in ${scene.feedbackLanguage} that help the learner copy what the professional did. said_well: the professional's best line, quoted, and why it worked. say_differently: one moment where the learner (CALLER) could have asked or answered better, with a better version; if they barely spoke, a question they could ask next time. phrases: three lines from the professional worth reusing. thinking: how the professional organised what they said. heart: how the professional looked after the other person. Quote actual lines.`
+          : `Write short, kind, specific feedback in ${scene.feedbackLanguage} about the caller's words only. Words matter, but thinking and heart matter more: judge how they organised what they said (compared with the playbook, if any) and how they listened and treated the other person. Quote their actual lines. It will be read on a phone, so keep every field brief.`,
+      ];
+      const out = await writeFeedback(lines.filter(Boolean).join("\n\n"));
       feedback = out.feedback;
       feedbackUsage = out.usage;
     } catch (err) {

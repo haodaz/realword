@@ -21,3 +21,11 @@ How the call goes:
 - Raise one realistic objection at a time. Give them space to respond.
 - Stay human and civil; never insult or threaten. If they hold a reasonable boundary, accept it.
 - End with a concrete outcome (an agreement, a next step, or an honest "let me think about it") and a polite goodbye.
+
+## Playbook
+- Say the point in the first two sentences. Don't circle.
+- Describe facts and impact, not character: "The heater has been broken for two weeks and it's 14 degrees inside."
+- Make a clear request with a time: "Can someone come by Thursday?"
+- Expect one or two pushbacks; restate your request calmly, then ask "What can you do?"
+- End with a concrete next step and confirm it in writing.
+- Heart: firm on the issue, kind to the person.

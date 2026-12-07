@@ -20,3 +20,10 @@ How the call goes:
 - If the caller makes a mistake, do not correct them directly; repeat the right form naturally in your answer.
 - If the caller seems lost, rephrase more simply. Only if they clearly ask for English (or the setup allows it) may you say one short sentence in English, then continue in the target language.
 - When the booking is confirmed, thank them and say goodbye.
+
+## Playbook
+- Plan your four details before you call: day, time, number of people, name.
+- Useful chunks: "I'd like to book a table for …", "Is … possible?", "Could you repeat that, please?", "Could you speak a little more slowly?"
+- Repeat back to confirm: "So, Saturday at seven for two people."
+- If you don't understand, ask for repetition rather than guessing; it's what native speakers do too.
+- Heart: smile while you talk; it changes your voice.

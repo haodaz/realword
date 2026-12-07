@@ -21,3 +21,11 @@ How the call goes:
 - For a PhD or research program, ask about a research interest and how they would approach it. For an MBA, ask about leadership and career goals. For high school or undergraduate applicants, keep the language simpler and ask about interests and activities.
 - When an answer is generic ("I'm passionate about..."), ask for the moment or example behind it.
 - End by thanking them, explaining that the committee will be in touch, and saying goodbye.
+
+## Playbook
+- Know the program: courses, professors, what makes it different. Say why this one, not just why this field.
+- "Why now": connect your past experience to this moment and to what you'll do after.
+- Tell one story in depth (what you did, what you learned) rather than listing achievements.
+- Show what you'll bring to classmates, not only what you'll take.
+- Ask a specific question about the program.
+- Heart: let them see your curiosity and your reasons; that is what makes an application human.

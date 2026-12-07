@@ -21,7 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the call <em>before it counts.</em>", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
+    castTitle: "Meet your cast", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the call <em>before it counts.</em>", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -66,7 +66,7 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的电话，<em>先彩排一遍。</em>", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
+    castTitle: "认识你的练习对象", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的电话，<em>先彩排一遍。</em>", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "彩排热线 · Rehearsal Line", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
@@ -115,7 +115,7 @@ let ui = store.get("rl.ui", navigator.language?.startsWith("zh") ? "zh" : "en");
 const t = (k, ...a) => { const v = T[ui][k] ?? T.en[k]; return typeof v === "function" ? v(...a) : v; };
 const sceneTitle = (s) => (ui === "zh" && s?.title_zh) || s?.title || "";
 const sceneBlurb = (s) => (ui === "zh" && s?.blurb_zh) || s?.blurb || "";
-const GROUPS_ZH = { "Interviews": "面试", "Language practice": "语言练习", "Everyday talk": "日常聊天", "Social and dating": "社交与约会" };
+const GROUPS_ZH = { "Interviews": "面试", "Work talk": "职场沟通", "Language practice": "语言练习", "Everyday talk": "日常聊天", "Social and dating": "社交与约会" };
 const groupName = (g) => (ui === "zh" && GROUPS_ZH[g]) || g;
 function applyChrome() {
   document.documentElement.lang = ui === "zh" ? "zh-CN" : "en";
@@ -195,6 +195,9 @@ async function route() {
 const shortName = (character = "") => character.split(/[,、，]/)[0].trim();
 const roleOf = (character = "") => character.split(/[,、，]/).slice(1).join(", ").trim();
 const groupKey = (g = "") => g.split(" ")[0] || "Interviews";
+function playbookHtml(text) {
+  return `<ul>${text.split("\n").map((l) => l.replace(/^[-*]\s*/, "").trim()).filter(Boolean).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+}
 /** The character's frames for this practice language (e.g. a Tokyo host for ja-JP). */
 function artFor(scene, lang = "") {
   const v = scene?.variants?.[lang.split("-")[0]];
@@ -246,7 +249,7 @@ async function renderHome() {
         <button class="way" id="wayPhone">${art["feature-phone"] ? `<img src="/${esc(art["feature-phone"])}" alt="">` : ""}<div><b>${t("wayPhone")}</b><span>${t("wayPhoneD")}</span></div></button>
       </div>
       <h2>${t("castTitle")} <a href="#/scenes">${t("allScenes")}</a></h2>
-      <div class="people">${scenes.map((s) => `<button class="person" data-scene="${esc(s.id)}">${avatar(s, "lg")}<div class="n">${esc(shortName(s.character))}</div><div class="r">${esc(sceneTitle(s))}</div></button>`).join("")}</div>
+      <div class="people">${scenes.filter((s) => s.image).map((s) => `<button class="person" data-scene="${esc(s.id)}">${avatar(s, "lg")}<div class="n">${esc(shortName(s.character))}</div><div class="r">${esc(sceneTitle(s))}</div></button>`).join("")}</div>
       <h2>${t("recent")}</h2>
       <div class="desk-list" id="deskRecent"><div class="muted-box">${t("loading")}</div></div>
       <h2>${t("saved")}</h2>
@@ -318,13 +321,15 @@ function startManual(sceneId) {
   const s = sceneById(sceneId);
   chat = blankChat();
   chat.title = sceneTitle(s);
-  chat.proposal = { sceneId: s.id, title: sceneTitle(s), character: s.character, language: s.language, greeting: s.greeting, details: "", level: "realistic", pace: "normal", feedbackLanguage: t("defaultFeedbackLang") };
+  chat.proposal = { sceneId: s.id, title: sceneTitle(s), character: s.character, language: s.language, greeting: s.greeting, details: "", level: "realistic", pace: "normal", mode: "you", briefing: "", feedbackLanguage: t("defaultFeedbackLang") };
   chat.items.push({ kind: "ai", text: t("manualIntro", sceneTitle(s), s.setup) });
   panel = { view: "setup" };
   saveChat();
 }
 
 // ---------- conversation ----------
+/** Tiny, safe markdown for planner messages: escape first, then **bold**. */
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const BOT = '<svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3"/></svg>';
 function renderChat() {
   main.innerHTML = `
@@ -370,7 +375,7 @@ function renderStream(thinking = false) {
   }
   inner.innerHTML = chat.items.map((it, i) => {
     if (it.kind === "user") return `<div class="msg user">${esc(it.text)}</div>`;
-    if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${esc(it.text)}</div></div>`;
+    if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${md(it.text)}</div></div>`;
     if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm", undefined, it.lang)}
         <div class="grow"><div class="title">${esc(it.title)}</div><div class="meta">${esc(it.meta)}</div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
     return "";
@@ -445,6 +450,9 @@ function setupHtml() {
     <div class="field"><label>${t("fSituation")}</label>
       <textarea name="details" placeholder="${esc(s.setup)}">${esc(p.details)}</textarea>
       <div class="hint">${t("fSituationHint")}</div></div>
+    <div class="field"><label>${t("fMode")}</label>${seg("mode", [["you", t("modeYou")], ["demo", t("modeDemo")]])}<div class="hint">${t("modeHint")}</div></div>
+    <div class="field"><label>${t("fBriefing")}</label><textarea name="briefing" placeholder="${esc(t("briefingHint"))}">${esc(p.briefing || "")}</textarea></div>
+    ${s.playbook ? `<details class="playbook"><summary>${t("playbookTitle")}</summary><div>${playbookHtml(s.playbook)}</div></details>` : ""}
     <div class="field"><label>${t("fLevel")}</label>${seg("level", [["gentle", t("gentle")], ["realistic", t("realistic")], ["tough", t("tough")]])}</div>
     <div class="field"><label>${t("fPace")}</label>${seg("pace", [["normal", t("normal")], ["slow", t("slow")]])}</div>
     <div class="row2">
@@ -503,6 +511,8 @@ function feedbackBody(r) {
     <p>${esc(f.summary)}</p>
     <div class="fb-block good"><h4>${t("saidWell")}</h4>${esc(f.said_well)}</div>
     <div class="fb-block better"><h4>${t("sayDifferently")}</h4>${esc(f.say_differently)}</div>
+    ${f.thinking ? `<div class="fb-block mind"><h4>${t("thinkingH")}</h4>${esc(f.thinking)}</div>` : ""}
+    ${f.heart ? `<div class="fb-block heart"><h4>${t("heartH")}</h4>${esc(f.heart)}</div>` : ""}
     <div class="fb-block"><h4>${t("phrases")}</h4><ul>${f.phrases.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
     : `<div class="muted-box">${t("tooShort")}</div>`;
 }
@@ -517,11 +527,13 @@ function feedbackHtml(r) {
       <div class="stats"><div class="stat"><b>${mins}</b><span>${t("minutesStat")}</span></div><div class="stat"><b>${lines}</b><span>${t("linesStat")}</span></div>${r.feedback ? `<div class="stat"><b>3</b><span>${t("newPhrases")}</span></div>` : ""}</div>
     </div>
     ${feedbackBody(r)}<div class="fb-cost">${t("cost", Number(r.total || 0).toFixed(3))}</div></div>
-  <div class="app-foot"><button class="btn primary big" id="again">${t("again")}</button><a class="btn big" href="#/practice/${esc(r.callSid)}">${t("fullTranscript")}</a></div>`;
+  <div class="app-foot">${room.plan?.mode === "demo" ? `<button class="btn primary big" id="tryNow">${t("yourTurnNow")}</button>` : ""}<button class="btn ${room.plan?.mode === "demo" ? "" : "primary"} big" id="again">${t("again")}</button><a class="btn big" href="#/practice/${esc(r.callSid)}">${t("fullTranscript")}</a></div>`;
 }
 function bindFeedback() {
   const again = $("#again");
   if (again) again.onclick = () => { panel = { view: "setup" }; renderChat(); };
+  const tryNow = $("#tryNow");
+  if (tryNow) tryNow.onclick = () => { chat.proposal = { ...chat.proposal, mode: "you" }; chat.plan = null; saveChat(); panel = { view: "setup" }; renderChat(); };
   const box = $("#confetti");
   if (box && !panel.celebrated) {
     panel.celebrated = true;
@@ -543,6 +555,7 @@ const ICON = {
   coach: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path d="M9.5 20h5"/></svg>',
   slow: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 3h4"/></svg>',
   hang: '<svg viewBox="0 0 24 24"><path d="M3 14.5c5-4.7 13-4.7 18 0l-2.4 2.6-3.6-1.8v-2.5a10 10 0 0 0-6 0v2.5l-3.6 1.8z"/></svg>',
+  notes: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
   person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
@@ -731,17 +744,18 @@ const room = {
     }[this.state] || "";
   },
   html() {
-    const s = { ...this.scene, ...artFor(this.scene, this.plan.language) };
+    const s = this.plan.mode === "demo" ? { group: this.scene?.group } : { ...this.scene, ...artFor(this.scene, this.plan.language) };
     const frames = s?.image
       ? `<img data-f="base" class="on" src="/${esc(s.image)}" alt="">${s.talk ? `<img data-f="talk" src="/${esc(s.talk)}" alt="">` : ""}${s.blink ? `<img data-f="blink" src="/${esc(s.blink)}" alt="">` : ""}`
-      : `<div class="fallback bg-${groupKey(s?.group)}">${esc(shortName(this.plan.character).charAt(0))}</div>`;
+      : `<div class="fallback bg-${groupKey(s?.group)}">${esc(this.speakerName().charAt(0))}</div>`;
     return `<div class="call">
       <div class="call-top"><span class="dot"></span><span class="grow">${esc(this.title)}</span><span id="callTimer">${this.startedAt ? this.clock() : "00:00"}</span>
         <button class="x" id="closePanel" title="${t("closePanel")}">${ICON.close}</button></div>
       <div class="stage">
         <div class="selfview" id="selfview"></div>
+        <div class="notes-pane" id="notesPane" hidden></div>
         <div class="face" id="face"><div class="ring"></div><div class="portrait" id="portrait">${frames}</div></div>
-        <div class="who-big"><div class="n">${esc(shortName(this.plan.character))}</div><div class="r" id="callStatus">${esc(this.statusText())}</div></div>
+        <div class="who-big"><div class="n">${esc(this.speakerName())}${this.plan.mode === "demo" ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div><div class="r" id="callStatus">${esc(this.statusText())}</div></div>
         <div class="caption" id="caption"></div>
       </div>
       <div class="call-log" id="callLog"></div>
@@ -750,10 +764,15 @@ const room = {
       <label class="toggle"><input type="checkbox" id="overlap" ${this.overlap ? "checked" : ""}> ${t("headphones")}</label>
     </div>`;
   },
+  speakerName() {
+    if (this.plan.mode === "demo") return shortName(this.scene?.demoRole || t("character"));
+    return shortName(this.plan.character);
+  },
   dockHtml() {
     const b = (id, icon, label, cls = "") => `<button class="round ${cls}" id="${id}"><span class="b">${icon}</span>${label}</button>`;
     return (SR ? b("mic", this.micOn ? ICON.mic : ICON.micOff, this.micOn ? t("micOff") : t("micOn"), this.micOn ? "" : "on") : "")
       + b("camBtn", ICON.cam, t("camera"), this.cam ? "on" : "")
+      + b("notes", ICON.notes, t("notesBtn"), this.showNotes ? "on" : "")
       + b("cut", ICON.cut, t("cutIn"))
       + b("coach", ICON.coach, t("coachBtn"))
       + b("slower", ICON.slow, t("slower"))
@@ -766,10 +785,18 @@ const room = {
     const mic = $("#mic");
     if (mic) mic.onclick = () => (this.micOn ? this.stopMic() : this.startMic());
     $("#camBtn").onclick = () => this.toggleCam();
+    $("#notes").onclick = () => { this.showNotes = !this.showNotes; this.paintNotes(); this.paintDock(); };
     $("#cut").onclick = () => this.cutIn();
     $("#coach").onclick = () => this.caller(t("coachLine"));
     $("#slower").onclick = () => this.caller(t("slowerLine"));
     $("#hang").onclick = () => this.hangup();
+  },
+  paintNotes() {
+    const el = $("#notesPane");
+    if (!el) return;
+    const pb = this.scene?.playbook;
+    el.hidden = !this.showNotes;
+    el.innerHTML = `${this.plan.briefing ? `<h4>${t("fBriefing")}</h4><div class="pre">${esc(this.plan.briefing)}</div>` : ""}${pb ? `<h4>${t("playbookTitle")}</h4>${playbookHtml(pb)}` : ""}` || "—";
   },
   paintSelf() {
     const el = $("#selfview");
@@ -785,12 +812,12 @@ const room = {
     typed.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) sendTyped(); };
     $("#switchLang").onchange = (e) => this.switchLanguage(e.target.value);
     $("#overlap").onchange = (e) => { this.overlap = e.target.checked; store.set("rl.overlap", this.overlap); };
-    this.paintDock(); this.paintSelf(); this.paint(); this.setState(this.state);
+    this.paintDock(); this.paintSelf(); this.paintNotes(); this.paint(); this.setState(this.state);
   },
   paint() {
     const log = $("#callLog");
     if (!log) return;
-    const name = esc(shortName(this.plan.character));
+    const name = esc(this.speakerName());
     const past = this.lines.slice(0, -1);
     log.innerHTML = past.map((l) => `<div class="l ${l.who} ${l.cut ? "cut" : ""}"><b>${l.who === "caller" ? t("you") : l.who === "coach" ? t("coach") : name}</b>${esc(l.text)}</div>`).join("");
     log.scrollTop = log.scrollHeight;

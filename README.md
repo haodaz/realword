@@ -12,6 +12,10 @@ Built for people who are not confident speakers, or who speak the language as a 
 - **Any language, and switch mid-call.** Practise in English, Japanese, Spanish, French, Korean, Chinese or German. Say "can we switch to English?" (or pick from the menu) and the character, the voice and the speech recognition all change.
 - **Tell it what you need, or pick it yourself.** A planner agent chats with you (in your language), asks one or two questions and sets up the practice as an editable card. Or open the scene library and fill in the card yourself.
 - **Video call or phone call.** In the browser the practice is a video call: the character's portrait talks and blinks, captions run live, and your own camera shows in a corner (it stays in your browser). Or call the phone number and enter the practice's 4-digit code for a voice-only call.
+- **Knowledge, not just words.** Name a real company or role and the planner researches it first (web search), then gives you pre-call notes (what they do, what they value, likely questions, terms) that the interviewer uses too.
+- **Work talk.** Twelve workplace calls with a playbook of how a skilled person thinks: a developer's stand-up, a nurse's SBAR handoff, negotiating a price, a startup pitch, a sales discovery call, calming an upset customer, telling your boss a launch is late, explaining data to a non-expert, a teacher calling a parent, giving difficult feedback, defending a design, explaining an offer to a home buyer, fixing a supplier problem.
+- **Hear a pro first.** In demo mode the AI plays the skilled professional and you play the other side; ask "why did you say it that way?" any time and it steps out to explain its thinking, then you try it yourself.
+- **Feedback on head and heart.** Besides the lines and phrases, feedback looks at how you organised what you said and how you treated the other person.
 - **Made to come back to.** A cast of characters, a daily practice streak and a small celebration after each call.
 
 ## How it works
@@ -55,7 +59,7 @@ feedbackLanguage: English
 You are Dana Brooks... (who they are, what they want from the call, how the call goes)
 ```
 
-Optional header fields: `group`, `blurb`, `setup` (what the planner should find out), `title_zh` / `blurb_zh` (Chinese interface), `voice` and `ttsProvider` ([ConversationRelay voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration)). Point a Twilio number at `/twiml?scene=<id>` to pick the scene.
+Optional sections after the brief: `## Demo` (who the AI plays in demo mode and what they say) and `## Playbook` (how a skilled person thinks about this call; shown to the user, used by the character and by the feedback). Optional header fields: `group`, `blurb`, `setup` (what the planner should find out), `demoRole` / `demoGreeting`, `title_zh` / `blurb_zh` (Chinese interface), `voice` and `ttsProvider` ([ConversationRelay voices](https://www.twilio.com/docs/voice/conversationrelay/voice-configuration)). Point a Twilio number at `/twiml?scene=<id>` to pick the scene.
 
 ## Run it
 

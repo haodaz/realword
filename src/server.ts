@@ -130,7 +130,7 @@ const server = createServer(async (req, res) => {
       // Each scene may have a portrait at public/img/<id>.webp|png (drawn by scripts/draw.ts).
       const img = (id: string) => ["webp", "png", "jpg"].map((e) => `img/${id}.${e}`).find((p) => existsSync(join(PUBLIC_DIR, p)));
       return json(res, 200, {
-        scenes: [...scenes.values()].map(({ brief, ...s }) => ({
+        scenes: [...scenes.values()].map(({ brief, demo, ...s }) => ({
           ...s,
           // Video-call frames: neutral, mouth open (talking), eyes closed (blink).
           image: img(s.id) ?? null, talk: img(`${s.id}-talk`) ?? null, blink: img(`${s.id}-blink`) ?? null,

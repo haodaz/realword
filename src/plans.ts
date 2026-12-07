@@ -9,6 +9,8 @@ import type { Scene } from "./scenes.js";
 
 export type Level = "gentle" | "realistic" | "tough";
 export type Pace = "normal" | "slow";
+/** "you": the caller speaks, the AI is the other side. "demo": the AI plays the skilled speaker, the caller listens and asks. */
+export type Mode = "you" | "demo";
 
 export interface PlanInput {
   sceneId: string;
@@ -25,6 +27,9 @@ export interface PlanInput {
   level?: Level;
   pace?: Pace;
   feedbackLanguage?: string;
+  mode?: Mode;
+  /** Notes for the caller before the call (company facts, what they look for, likely questions, key terms). The character knows them too. */
+  briefing?: string;
 }
 
 export interface Plan extends Required<Omit<PlanInput, "title" | "character" | "language" | "greeting">> {
@@ -59,6 +64,8 @@ export function createPlan(input: PlanInput, scenes: Map<string, Scene>): Plan {
     level: input.level || "realistic",
     pace: input.pace || "normal",
     feedbackLanguage: input.feedbackLanguage?.trim() || scene.feedbackLanguage,
+    mode: input.mode === "demo" ? "demo" : "you",
+    briefing: (input.briefing || "").trim(),
     createdAt: new Date().toISOString(),
   };
   writeFileSync(join(dir(), `${plan.id}.json`), JSON.stringify(plan, null, 2));
@@ -92,6 +99,7 @@ const LEVEL_TEXT: Record<Level, string> = {
 /** The scene as it runs for this plan: the template brief plus the person's setup. */
 export function sceneForPlan(plan: Plan, scenes: Map<string, Scene>): Scene {
   const base = scenes.get(plan.sceneId)!;
+  if (plan.mode === "demo") return demoScene(plan, base);
   const setup = [
     plan.details && `The caller's situation and goals, in their words: ${plan.details}`,
     plan.character !== base.character && `In this practice you are: ${plan.character}.`,
@@ -106,6 +114,35 @@ export function sceneForPlan(plan: Plan, scenes: Map<string, Scene>): Scene {
     language: plan.language,
     greeting: plan.greeting,
     feedbackLanguage: plan.feedbackLanguage,
-    brief: `${base.brief}\n\nThis practice was set up for this caller. Where it differs from the description above, follow it:\n${setup}`,
+    brief: [
+      base.brief,
+      `This practice was set up for this caller. Where it differs from the description above, follow it:\n${setup}`,
+      plan.briefing && `Background knowledge for this practice (facts about the company, role or situation). Use it to ask realistic, specific questions; never read it out:\n${plan.briefing}`,
+      base.playbook && `What the caller is practising (how a skilled person handles this call). React naturally to whether they do it well; do not teach it unless the coach is asked:\n${base.playbook}`,
+    ].filter(Boolean).join("\n\n"),
+  };
+}
+
+/** "Listen to a demo": the AI plays the skilled speaker; the caller plays the other side and can ask why. */
+function demoScene(plan: Plan, base: Scene): Scene {
+  const role = base.demoRole || `a skilled, natural speaker in the caller's position (the person who would call ${base.character})`;
+  const demo = base.demo || `You are ${role}. The caller plays ${base.character}. Show how a skilled person handles this call: natural, clear, warm.`;
+  return {
+    ...base,
+    mode: "demo",
+    title: plan.title,
+    character: role,
+    language: plan.language,
+    greeting: base.demoGreeting || plan.greeting,
+    feedbackLanguage: plan.feedbackLanguage,
+    brief: [
+      demo,
+      "This is a demonstration for a learner who wants to hear how a skilled person speaks in this situation. Speak at a natural pace, one idea at a time, leave room for questions, and keep turns short enough to follow. Use the playbook below naturally, without naming it, unless asked.",
+      'If the caller asks why you said something (for example "why did you start with that?" or in another language), step out of the scene for a moment: explain your thinking in two or three short sentences, in the language they asked in, then say you will continue and pick up where you left off.',
+      plan.details && `The learner's situation and goals, in their words (adapt your demo to it): ${plan.details}`,
+      plan.briefing && `Background knowledge to use in the demo:\n${plan.briefing}`,
+      base.playbook && `Playbook:\n${base.playbook}`,
+      plan.pace === "slow" && "The learner asked for a slower pace: short sentences, everyday words.",
+    ].filter(Boolean).join("\n\n"),
   };
 }

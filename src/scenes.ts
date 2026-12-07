@@ -28,6 +28,14 @@ export interface Scene {
   feedbackLanguage: string;
   /** The character brief: who they are, what they want, how they talk. */
   brief: string;
+  /** "Listen to a demo" mode: who the AI plays (the skilled professional), how they open, and how. */
+  demoRole?: string;
+  demoGreeting?: string;
+  demo?: string;
+  /** How a skilled person thinks about this call: framework, moves, phrases. Shown to the caller too. */
+  playbook?: string;
+  /** Set on a running practice: "demo" when the AI is the skilled speaker. */
+  mode?: "you" | "demo";
 }
 
 const SCENES_DIR = new URL("../scenes/", import.meta.url).pathname;
@@ -57,8 +65,21 @@ export function parseScene(text: string, fileName: string): Scene {
     voice: header.voice || undefined,
     ttsProvider: header.ttsProvider || undefined,
     feedbackLanguage: header.feedbackLanguage || "English",
-    brief: match[2].trim(),
+    ...sections(match[2]),
+    demoRole: header.demoRole || undefined,
+    demoGreeting: header.demoGreeting || undefined,
   };
+}
+
+/** Body = brief, then optional "## Demo" and "## Playbook" sections. */
+function sections(body: string) {
+  const parts = body.split(/^## (Demo|Playbook)\s*$/m);
+  const out: { brief: string; demo?: string; playbook?: string } = { brief: parts[0].trim() };
+  for (let i = 1; i < parts.length; i += 2) {
+    const key = parts[i].toLowerCase() as "demo" | "playbook";
+    out[key] = parts[i + 1].trim();
+  }
+  return out;
 }
 
 export function loadScenes(dir = SCENES_DIR): Map<string, Scene> {
