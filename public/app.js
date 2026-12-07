@@ -21,7 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", callMeTitle: "Call my phone", callMe: "Call me", callMeHint: "Your phone will ring in a few seconds. Feedback appears in Recent practices after you hang up.", callMeOff: "Phone calls aren't switched on yet.", callMeRinging: "Calling you now… pick up!", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
+    castTitle: "Meet your cast", stepUnderstand: "Reading what you need", traceDone: (n) => `How I set this up (${n} steps)`, callMeTitle: "Call my phone", callMe: "Call me", callMeHint: "Your phone will ring in a few seconds. Feedback appears in Recent practices after you hang up.", callMeOff: "Phone calls aren't switched on yet.", callMeRinging: "Calling you now… pick up!", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navStory: "Our story", navRecords: "My records", recordsTitle: "My records", recordsLede: "Every practice you did, with what you said, what they said, and the feedback.", allChannels: "All", saidN: (n) => `${n} lines from you`, waitedLabel: "they started speaking after", navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -66,7 +66,7 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", callMeTitle: "打到我的手机", callMe: "打给我", callMeHint: "几秒后你的手机会响。挂断后，反馈会出现在「最近的练习」里。", callMeOff: "电话功能还没开通。", callMeRinging: "正在给你打电话……请接听！", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
+    castTitle: "认识你的练习对象", stepUnderstand: "理解你的需求", traceDone: (n) => `我是怎么安排的（${n} 步）`, callMeTitle: "打到我的手机", callMe: "打给我", callMeHint: "几秒后你的手机会响。挂断后，反馈会出现在「最近的练习」里。", callMeOff: "电话功能还没开通。", callMeRinging: "正在给你打电话……请接听！", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navStory: "产品故事", navRecords: "我的记录", recordsTitle: "我的记录", recordsLede: "每一次练习都在这里：你说了什么、对方怎么回的、反馈是什么。", allChannels: "全部", saidN: (n) => `你说了 ${n} 句`, waitedLabel: "对方开口用了", navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "真话热线", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
@@ -378,11 +378,12 @@ function renderStream(thinking = false) {
   }
   inner.innerHTML = chat.items.map((it, i) => {
     if (it.kind === "user") return `<div class="msg user">${esc(it.text)}</div>`;
+    if (it.kind === "trace") return `<details class="trace"><summary>${t("traceDone", it.steps.length)}</summary><ol>${it.steps.map((s) => `<li>${esc(s.text)}</li>`).join("")}</ol></details>`;
     if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${md(it.text)}</div></div>`;
     if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm", undefined, it.lang, it.mode)}
         <div class="grow"><div class="title">${esc(it.title)}</div><div class="meta">${esc(it.meta)}</div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
     return "";
-  }).join("") + (thinking ? `<div class="msg ai typing"><span class="bot">${BOT}</span><div class="body">${t("thinking")}</div></div>` : "");
+  }).join("") + (thinking ? liveHtml() : "");
   inner.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => {
     const it = chat.items[b.dataset.i];
     if (it.view === "feedback" && it.callSid) { location.hash = `#/practice/${it.callSid}`; return; }
@@ -392,6 +393,16 @@ function renderStream(thinking = false) {
   stream.scrollTop = stream.scrollHeight;
 }
 
+/** What the planner is doing right now: steps as they happen, then its reply as it is written. */
+let live = null;
+function liveHtml() {
+  const steps = live?.steps?.length ? live.steps : [{ text: t("stepUnderstand"), done: false }];
+  return `<div class="msg ai live"><span class="bot">${BOT}</span><div class="body">
+    <ol class="steps">${steps.map((s) => `<li class="${s.done ? "done" : "doing"}">${esc(s.text)}</li>`).join("")}</ol>
+    ${live?.text ? `<div class="live-text">${md(live.text)}</div>` : ""}</div></div>`;
+}
+function paintLive() { renderStream(true); }
+
 async function sendToPlanner(text) {
   chat.items.push({ kind: "user", text });
   if (!chat.title) chat.title = text.slice(0, 48);
@@ -400,7 +411,10 @@ async function sendToPlanner(text) {
   try {
     // Tell the planner about edits the person made on the card.
     const note = chat.proposal && chat.proposalEdited ? `\n\n(Current practice card, edited by me: ${JSON.stringify(chat.proposal)})` : "";
-    const out = await api("/api/planner", { messages: chat.messages, text: text + note });
+    live = { steps: [], text: "" };
+    const out = await streamPlanner({ messages: chat.messages, text: text + note, lang: ui });
+    if (live.steps.length) chat.items.push({ kind: "trace", steps: live.steps.map((s) => ({ text: s.text })) });
+    live = null;
     chat.messages = out.messages;
     if (out.text) chat.items.push({ kind: "ai", text: out.text });
     if (out.proposal) {
@@ -415,6 +429,33 @@ async function sendToPlanner(text) {
   }
   saveChat();
   renderChat();
+}
+
+/** Planner with live progress (NDJSON events); falls back to the plain endpoint. */
+async function streamPlanner(body) {
+  const res = await fetch("/api/planner/stream", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (res.status === 404) return api("/api/planner", body);
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  const reader = res.body.getReader(); const dec = new TextDecoder();
+  let buf = "", out = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line) continue;
+      const ev = JSON.parse(line);
+      if (ev.type === "step") { live.steps.forEach((s) => (s.done = true)); live.steps.push({ text: ev.text, done: false }); }
+      else if (ev.type === "text") live.text += ev.delta;
+      else if (ev.type === "done") { live.steps.forEach((s) => (s.done = true)); out = ev; }
+      else if (ev.type === "error") throw new Error(ev.message);
+      paintLive();
+    }
+  }
+  if (!out) throw new Error("no reply");
+  return out;
 }
 
 // ---------- app panel ----------

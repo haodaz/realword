@@ -9,6 +9,10 @@ character: 林浩、陈雨、王敏，产品组的三位同事
 demoRole: 周婷，一位经验丰富的产品经理
 demoGreeting: 早上好！今天十五分钟，就看两件事：这周的排期稳不稳，有没有卡住的地方。林浩，先从你开始？
 language: zh-CN
+ttsProvider: Google
+voice: cmn-CN-Chirp3-HD-Aoede
+ttsLanguage: cmn-CN
+hints: 林浩,陈雨,王敏,提测,风控,风控组,接口,联调,排期,支付回调,测试环境,结算页,优惠券,上线,发布
 greeting: 早上好！人都到齐了，林浩、陈雨、王敏都在。今天先听谁的？
 feedbackLanguage: Chinese (Simplified)
 setup: the product and this sprint's goal (default a shopping app adding a new checkout page, release next Thursday), the teammates' roles, what the caller finds hard (asking follow-ups, pushing for dates, raising blockers), how cooperative the team is

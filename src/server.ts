@@ -52,9 +52,12 @@ const twimlReply = (res: ServerResponse, body: string) =>
 
 function connectTwiml(host: string, scene: Scene, params: Record<string, string>) {
   const voice = scene.voice ? ` voice="${xml(scene.voice)}"` : "";
-  const tts = scene.ttsProvider ? ` ttsProvider="${xml(scene.ttsProvider)}"` : "";
+  const tts = (scene.ttsProvider ? ` ttsProvider="${xml(scene.ttsProvider)}"` : "")
+    + (scene.ttsLanguage ? ` ttsLanguage="${xml(scene.ttsLanguage)}"` : "")
+    + (scene.hints ? ` hints="${xml(scene.hints)}"` : "");
   // Declare the other languages so the caller can switch mid-call.
-  const langs = LANGUAGES.filter((l) => l.code !== scene.language).map((l) => `\n      <Language code="${l.code}"/>`).join("");
+  const langs = LANGUAGES.filter((l) => l.code !== scene.language)
+    .map((l) => `\n      <Language code="${l.code}"${l.ttsProvider ? ` ttsProvider="${l.ttsProvider}" voice="${l.voice}"` : ""}/>`).join("");
   const extra = Object.entries(params).map(([k, v]) => `\n      <Parameter name="${xml(k)}" value="${xml(v)}"/>`).join("");
   return `  <Connect>
     <ConversationRelay url="wss://${xml(host)}/relay" language="${xml(scene.language)}"${tts}${voice} welcomeGreeting="${xml(scene.greeting)}" interruptible="any" interruptSensitivity="medium">${langs}${extra}
@@ -229,6 +232,20 @@ const server = createServer(async (req, res) => {
       });
       console.log(`[call] calling ${number.slice(0, -4)}**** for plan ${plan.code}`);
       return json(res, 200, { callSid: call.sid, status: call.status });
+    }
+    if (path === "/api/planner/stream" && req.method === "POST") {
+      // Same as /api/planner, but streams NDJSON events so the person sees the work as it happens.
+      const body = JSON.parse(await readBody(req));
+      if (typeof body.text !== "string" || !body.text.trim()) return json(res, 400, { error: "text required" });
+      res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-cache" });
+      const send = (ev: object) => res.write(JSON.stringify(ev) + "\n");
+      try {
+        const out = await plannerTurn(scenes, Array.isArray(body.messages) ? body.messages : [], body.text.trim(), send, body.lang === "zh" ? "zh" : "en");
+        send({ type: "done", ...out });
+      } catch (err) {
+        send({ type: "error", message: err instanceof Error ? err.message : "planner failed" });
+      }
+      return res.end();
     }
     if (path === "/api/plans" && req.method === "POST") {
       const input = JSON.parse(await readBody(req)) as PlanInput;

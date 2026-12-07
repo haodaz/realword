@@ -24,6 +24,10 @@ export interface Scene {
   /** Optional ConversationRelay TTS voice for this scene. */
   voice?: string;
   ttsProvider?: string;
+  /** TTS language when it differs from the call language (e.g. cmn-CN for Google Mandarin voices). */
+  ttsLanguage?: string;
+  /** Words speech recognition should expect (names, jargon), comma-separated. */
+  hints?: string;
   /** Language the after-call feedback is written in. */
   feedbackLanguage: string;
   /** The character brief: who they are, what they want, how they talk. */
@@ -64,6 +68,8 @@ export function parseScene(text: string, fileName: string): Scene {
     greeting: header.greeting,
     voice: header.voice || undefined,
     ttsProvider: header.ttsProvider || undefined,
+    ttsLanguage: header.ttsLanguage || undefined,
+    hints: header.hints || undefined,
     feedbackLanguage: header.feedbackLanguage || "English",
     ...sections(match[2]),
     demoRole: header.demoRole || undefined,
