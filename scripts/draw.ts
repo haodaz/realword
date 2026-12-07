@@ -8,7 +8,7 @@
 // Needs GEMINI_API_KEY in .env.local. Each image is a paid API call (a few cents).
 import { config as loadEnv } from "dotenv";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { cutout } from "./cutout.js";
 
 loadEnv({ path: new URL("../.env.local", import.meta.url).pathname, quiet: true });
@@ -93,6 +93,9 @@ async function save(name: string, png: Buffer, max = 720) {
   const file = `${OUT}${name}.png`;
   copyFileSync(raw, file);
   await cutout(file); // transparent background for the app
+  const { default: sharp } = await import("sharp");
+  await sharp(file).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 84, alphaQuality: 90 }).toFile(file.replace(/\.png$/, ".webp"));
+  unlinkSync(file); // the app uses the small .webp
   console.log(`  saved img/${name}.png`);
 }
 
@@ -101,7 +104,7 @@ async function main() {
   mkdirSync(RAW, { recursive: true });
   if (process.argv.includes("--list")) { console.log((await listModels()).join("\n")); return; }
   const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-  const want = (name: string) => (only.length ? only.some((o) => name === o || name.startsWith(`${o}-`) && !CAST[name]) : !existsSync(`${OUT}${name}.png`));
+  const want = (name: string) => (only.length ? only.some((o) => name === o || name.startsWith(`${o}-`) && !CAST[name]) : !existsSync(`${OUT}${name}.webp`));
   const model = await pickModel();
   console.log(`model: ${model}`);
   let count = 0;
