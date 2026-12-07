@@ -22,7 +22,7 @@ const store = {
 const T = {
   en: {
     castTitle: "Meet your cast", callMeTitle: "Call my phone", callMe: "Call me", callMeHint: "Your phone will ring in a few seconds. Feedback appears in Recent practices after you hang up.", callMeOff: "Phone calls aren't switched on yet.", callMeRinging: "Calling you now… pick up!", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
-    navStory: "Our story", navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
+    navStory: "Our story", navRecords: "My records", recordsTitle: "My records", recordsLede: "Every practice you did, with what you said, what they said, and the feedback.", allChannels: "All", saidN: (n) => `${n} lines from you`, waitedLabel: "they started speaking after", navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
     pickScene: "Pick a scene myself", send: "Send",
@@ -67,7 +67,7 @@ const T = {
   },
   zh: {
     castTitle: "认识你的练习对象", callMeTitle: "打到我的手机", callMe: "打给我", callMeHint: "几秒后你的手机会响。挂断后，反馈会出现在「最近的练习」里。", callMeOff: "电话功能还没开通。", callMeRinging: "正在给你打电话……请接听！", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
-    navStory: "产品故事", navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
+    navStory: "产品故事", navRecords: "我的记录", recordsTitle: "我的记录", recordsLede: "每一次练习都在这里：你说了什么、对方怎么回的、反馈是什么。", allChannels: "全部", saidN: (n) => `你说了 ${n} 句`, waitedLabel: "对方开口用了", navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "真话热线", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
     pickScene: "我自己选场景", send: "发送",
@@ -174,10 +174,11 @@ async function route() {
   const [path, query] = hash.slice(1).split("?");
   const params = new URLSearchParams(query || "");
   document.querySelectorAll(".rail-item").forEach((a) => a.classList.toggle("active",
-    (a.dataset.route === "home" && path === "/") || (a.dataset.route === "chat" && path === "/chat") || (a.dataset.route === "scenes" && path === "/scenes")));
+    (a.dataset.route === "home" && path === "/") || (a.dataset.route === "chat" && path === "/chat") || (a.dataset.route === "scenes" && path === "/scenes") || (a.dataset.route === "records" && path === "/records")));
   if (path !== "/chat") room.stop();
   if (path === "/") return renderHome();
   if (path === "/scenes") return renderScenes();
+  if (path === "/records") return renderRecords();
   if (path.startsWith("/practice/")) return renderRecord(decodeURIComponent(path.slice(10)));
   if (path === "/chat") {
     if (params.get("new")) { chat = blankChat(); panel = null; saveChat(); history.replaceState(null, "", "#/chat"); }
@@ -866,6 +867,21 @@ function pickVoice(lang) {
   return near.sort((a, b) => score(b) - score(a))[0] || null;
 }
 
+// ---------- my records ----------
+async function renderRecords(channel = "") {
+  main.innerHTML = `<div class="page"><div class="page-inner" style="max-width:860px"><h1>${t("recordsTitle")}</h1><p class="lede">${t("recordsLede")}</p>
+    <div class="seg" style="max-width:320px;margin-bottom:16px" id="recSeg">${[["", t("allChannels")], ["web", t("browser")], ["phone", t("phone")]].map(([v, l]) => `<button data-v="${v}" class="${v === channel ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="desk-list" id="recList"><div class="muted-box">${t("loading")}</div></div></div></div>`;
+  document.querySelectorAll("#recSeg button").forEach((b) => (b.onclick = () => renderRecords(b.dataset.v)));
+  const list = (await refreshRecent()).filter((p) => !channel || p.channel === channel);
+  $("#recList").innerHTML = list.length ? list.map((p) => `
+    <a class="desk-row" href="#/practice/${esc(p.callSid)}">
+      ${avatar(sceneById(p.scene), "sm")}
+      <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(p.summary || t("noFeedbackShort"))}</div></div>
+      <div class="meta">${p.channel === "web" ? t("browser") : t("phone")} · ${Number(p.minutes || 0).toFixed(1)} ${t("min")} · ${ago(p.startedAt)}</div>
+    </a>`).join("") : `<div class="muted-box">${t("recentEmpty")}</div>`;
+}
+
 // ---------- one finished practice ----------
 async function renderRecord(sid) {
   main.innerHTML = `<div class="page"><div class="page-inner" style="max-width:760px"><div class="muted-box">${t("loading")}</div></div></div>`;
@@ -877,7 +893,7 @@ async function renderRecord(sid) {
     ${feedbackBody(r)}
     <h3 style="font-size:14px;color:var(--sub);margin:22px 0 8px">${t("transcript")}</h3>
     <div class="transcript" style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px">
-      ${r.turns.filter((x) => x.role !== "system").map((x) => `<div class="line ${x.role === "caller" ? "caller" : x.role} ${x.interrupted ? "cut" : ""}"><div class="who">${x.role === "caller" ? t("you") : x.role === "coach" ? t("coach") : t("character")}</div><span class="bubble">${esc(x.text)}</span></div>`).join("")}
+      ${r.turns.filter((x) => x.role !== "system").map((x) => `<div class="line ${x.role === "caller" ? "caller" : x.role} ${x.interrupted ? "cut" : ""}"><div class="who">${x.role === "caller" ? t("you") : x.role === "coach" ? t("coach") : t("character")}${x.at != null ? ` · ${String(Math.floor(x.at / 60000)).padStart(2, "0")}:${String(Math.floor(x.at / 1000) % 60).padStart(2, "0")}` : ""}${x.waitMs != null ? ` · ${t("waitedLabel")} ${(x.waitMs / 1000).toFixed(1)}s` : ""}</div><span class="bubble">${esc(x.text)}</span></div>`).join("")}
     </div>
     ${r.planId ? `<p style="margin-top:18px"><button class="btn primary" id="redo">${t("redo")}</button></p>` : ""}
   </div></div>`;

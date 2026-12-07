@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>真话热线 · 管理后台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #fbf7f1; --bg2: #f4eee6; --panel: #fff; --ink: #1c1a2b; --sub: #6d687d; --faint: #a29cae; --line: #ece5dc;
+      --primary: #ff5b3a; --primary-soft: #fff0eb; --green: #1aa874; --amber: #d48806; --red: #e5484d;
+      --display: "Bricolage Grotesque", Inter, "PingFang SC", system-ui, sans-serif;
+      font-family: Inter, "PingFang SC", "Noto Sans SC", system-ui, sans-serif; color: var(--ink); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); font-size: 14px; line-height: 1.55; }
+    a { color: inherit; }
+    header { display: flex; align-items: center; gap: 12px; padding: 16px 24px; }
+    header h1 { font-family: var(--display); font-size: 20px; margin: 0; }
+    header .grow { flex: 1; }
+    header a { color: var(--sub); text-decoration: none; font-size: 13px; }
+    .mark { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(135deg, #ff7a45, #ff3d6e); display: grid; place-items: center; }
+    .mark svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 46%); gap: 16px; padding: 0 24px 24px; height: calc(100vh - 64px); }
+    main.single { grid-template-columns: 1fr; }
+    .col { min-height: 0; overflow-y: auto; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--panel); border-radius: 16px; padding: 12px 14px; }
+    .kpi b { display: block; font-family: var(--display); font-size: 24px; }
+    .kpi span { color: var(--sub); font-size: 12.5px; }
+    .filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .filters select, .filters input { border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; background: #fff; font: inherit; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 16px; display: block; overflow-x: auto; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-size: 12px; color: var(--sub); font-weight: 600; background: #fdfbf8; position: sticky; top: 0; }
+    tr.row { cursor: pointer; }
+    tr.row:hover td { background: #fff8f4; }
+    tr.row.on td { background: var(--primary-soft); }
+    td.t { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+    .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .ok { color: var(--green); background: #e4f7ee; } .mid { color: var(--amber); background: #fff4dc; } .bad { color: var(--red); background: #ffe9ea; }
+    .muted { color: var(--faint); }
+    .detail { background: var(--panel); border-radius: 20px; padding: 18px 20px; }
+    .detail h2 { font-family: var(--display); font-size: 20px; margin: 0 0 2px; }
+    .meta { color: var(--sub); font-size: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .chips span { background: var(--bg2); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+    audio { width: 100%; margin: 6px 0 10px; }
+    .turns { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .turn { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: start; }
+    .turn .time { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 6px; text-align: right; }
+    .bubble { border-radius: 14px; padding: 7px 12px; background: var(--bg2); }
+    .turn.caller .bubble { background: var(--primary-soft); }
+    .turn.coach .bubble { background: #fff6dc; }
+    .turn.system .bubble { background: transparent; border: 1px dashed var(--line); color: var(--faint); font-size: 12.5px; }
+    .who { font-size: 12px; font-weight: 700; color: var(--sub); display: flex; gap: 8px; align-items: center; }
+    .cut::after { content: " ✂ 被打断"; color: var(--faint); font-size: 12px; }
+    .fb { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .fb div { margin-bottom: 8px; }
+    .fb b { display: block; font-size: 12.5px; color: var(--sub); }
+    .gate { max-width: 360px; margin: 18vh auto; background: var(--panel); border-radius: 20px; padding: 24px; text-align: center; }
+    .gate input { width: 100%; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 14px; margin: 12px 0; font: inherit; text-align: center; }
+    .gate button, .btn { border: 0; border-radius: 999px; padding: 9px 18px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; font: inherit; }
+    .empty { padding: 40px; text-align: center; color: var(--sub); background: var(--panel); border-radius: 16px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3"/></svg></span>
+    <h1>管理后台</h1><span class="grow"></span>
+    <a href="/">回到平台</a><a href="#" id="logout">退出</a>
+  </header>
+  <div id="root"></div>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    let code = localStorage.getItem("rl.admin") || "";
+    let calls = [], current = null;
+    const api = async (path) => {
+      const r = await fetch(path, { headers: { "x-admin-code": code } });
+      if (r.status === 401) { localStorage.removeItem("rl.admin"); code = ""; gate("密码不对，请重新输入"); throw new Error("401"); }
+      return r.json();
+    };
+    const secs = (ms) => ms == null ? "—" : (ms / 1000).toFixed(1) + "s";
+    const waitPill = (ms) => ms == null ? `<span class="muted">—</span>` : `<span class="pill ${ms < 1500 ? "ok" : ms < 3000 ? "mid" : "bad"}">${secs(ms)}</span>`;
+    const clock = (ms) => ms == null ? "" : `${String(Math.floor(ms / 60000)).padStart(2, "0")}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+    const median = (xs) => { const s = xs.filter((x) => x != null).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : null; };
+    const channelName = { phone: "电话", web: "网页" };
+
+    function gate(msg = "") {
+      $("#root").innerHTML = `<div class="gate"><h2 style="font-family:var(--display);margin:0">管理后台</h2><div class="meta">${esc(msg || "输入管理密码（在 .env.local 的 ADMIN_CODE）")}</div><input id="code" type="password" autocomplete="off"><button id="go">进入</button></div>`;
+      const go = () => { code = $("#code").value.trim(); localStorage.setItem("rl.admin", code); load(); };
+      $("#go").onclick = go; $("#code").onkeydown = (e) => e.key === "Enter" && go(); $("#code").focus();
+    }
+    $("#logout").onclick = (e) => { e.preventDefault(); localStorage.removeItem("rl.admin"); code = ""; gate(); };
+
+    async function load() {
+      if (!code) return gate();
+      calls = await api("/api/admin/calls");
+      render();
+    }
+    function render() {
+      const ch = $("#fCh")?.value || "", q = ($("#fQ")?.value || "").toLowerCase();
+      const list = calls.filter((c) => (!ch || c.channel === ch) && (!q || (c.title + " " + c.from + " " + c.scene).toLowerCase().includes(q)));
+      const mins = list.reduce((s, c) => s + (c.minutes || 0), 0), cost = list.reduce((s, c) => s + (c.cost || 0), 0);
+      $("#root").innerHTML = `<main class="${current ? "" : "single"}"><section class="col">
+        <div class="kpis">
+          <div class="kpi"><b>${list.length}</b><span>通练习</span></div>
+          <div class="kpi"><b>${mins.toFixed(1)}</b><span>总分钟</span></div>
+          <div class="kpi"><b>${secs(median(list.map((c) => c.waitMedianMs)))}</b><span>对方开口等待（中位数）</span></div>
+          <div class="kpi"><b>${list.reduce((s, c) => s + c.interruptions, 0)}</b><span>次被打断</span></div>
+          <div class="kpi"><b>$${cost.toFixed(2)}</b><span>估算花费</span></div>
+        </div>
+        <div class="filters"><select id="fCh"><option value="">全部渠道</option><option value="phone" ${ch === "phone" ? "selected" : ""}>电话</option><option value="web" ${ch === "web" ? "selected" : ""}>网页</option></select><input id="fQ" placeholder="搜场景、来电号码…" value="${esc(q)}"></div>
+        ${list.length ? `<table><thead><tr><th>时间</th><th>练习</th><th>渠道</th><th>来电</th><th>时长</th><th>用户说了</th><th>等待中位</th><th>最长等待</th><th>打断</th><th>教练</th><th>花费</th></tr></thead><tbody>
+          ${list.map((c) => `<tr class="row ${current?.callSid === c.callSid ? "on" : ""}" data-sid="${esc(c.callSid)}">
+            <td>${new Date(c.startedAt).toLocaleString()}</td><td class="t">${esc(c.title)}${c.mode === "demo" ? ' <span class="pill mid">示范</span>' : ""}</td>
+            <td>${channelName[c.channel] || c.channel}${c.recorded ? " 🎙" : ""}</td><td>${esc(c.from) || '<span class="muted">—</span>'}</td>
+            <td>${c.minutes != null ? c.minutes.toFixed(1) + " 分" : "—"}</td><td>${c.callerTurns} 句</td>
+            <td>${waitPill(c.waitMedianMs)}</td><td>${waitPill(c.waitMaxMs)}</td><td>${c.interruptions}</td><td>${c.coach}</td>
+            <td>${c.cost != null ? "$" + c.cost.toFixed(3) : "—"}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty">还没有练习记录。</div>`}
+      </section>${current ? `<section class="col" id="detail"></section>` : ""}</main>`;
+      $("#fCh").onchange = render; $("#fQ").oninput = () => { const pos = $("#fQ").selectionStart; render(); $("#fQ").focus(); $("#fQ").setSelectionRange(pos, pos); };
+      document.querySelectorAll("tr.row").forEach((tr) => (tr.onclick = () => open(tr.dataset.sid)));
+      if (current) renderDetail();
+    }
+    async function open(sid) { current = await api(`/api/admin/calls/${encodeURIComponent(sid)}`); render(); }
+    function renderDetail() {
+      const r = current, f = r.feedback;
+      const label = { caller: "用户", character: "角色", coach: "教练", system: "系统指令" };
+      $("#detail").innerHTML = `<div class="detail">
+        <h2>${esc(r.title || r.scene)}</h2>
+        <div class="meta">${new Date(r.startedAt).toLocaleString()} · ${channelName[r.channel] || r.channel} · ${esc(r.from || "")} · ${esc(r.callSid)}</div>
+        <div class="chips"><span>${(r.minutes ?? 0).toFixed(1)} 分钟</span><span>用户 ${r.turns.filter((t) => t.role === "caller").length} 句</span><span>等待中位 ${secs(median(r.turns.map((t) => t.waitMs)))}</span><span>打断 ${r.turns.filter((t) => t.interrupted).length}</span><span>教练 ${r.coachCount ?? 0}</span><span>${r.slower ? "要求放慢" : "正常语速"}</span><span>花费 $${(r.total ?? 0).toFixed(3)}</span></div>
+        ${r.recorded ? `<audio controls preload="none" src="/api/admin/recording/${esc(r.callSid)}?code=${encodeURIComponent(code)}"></audio>` : ""}
+        <div class="turns">${r.turns.map((t) => `<div class="turn ${t.role}"><div class="time">${clock(t.at)}</div><div><div class="who">${label[t.role] || t.role}${t.waitMs != null ? " · 开口等待 " + waitPill(t.waitMs) : ""}</div><div class="bubble ${t.interrupted ? "cut" : ""}">${esc(t.text)}</div></div></div>`).join("")}</div>
+        ${f ? `<div class="fb"><div><b>总结</b>${esc(f.summary)}</div><div><b>说得好的一句</b>${esc(f.said_well)}</div><div><b>可以换个说法</b>${esc(f.say_differently)}</div>${f.thinking ? `<div><b>脑子</b>${esc(f.thinking)}</div>` : ""}${f.heart ? `<div><b>心</b>${esc(f.heart)}</div>` : ""}<div><b>短语</b>${f.phrases.map(esc).join(" · ")}</div></div>` : ""}
+      </div>`;
+    }
+    load().catch(() => {});
+  </script>
+</body>
+</html>

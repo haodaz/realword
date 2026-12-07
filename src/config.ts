@@ -23,6 +23,10 @@ export const config = {
   /** The Twilio number calls come from (E.164, e.g. +12125551234). */
   twilioPhoneNumber: env.TWILIO_PHONE_NUMBER || "",
   /** "Call me" only rings these numbers (comma-separated E.164), so nobody can use the app to call anyone else. */
+  /** Password for the admin page (/admin). Empty = admin page disabled. */
+  adminCode: env.ADMIN_CODE || "",
+  /** Record phone calls (audio stays at Twilio; callers hear a notice first). Off unless "1". */
+  recordCalls: env.RECORD_CALLS === "1",
   callAllowlist: (env.CALL_ALLOWLIST || "").split(",").map((s) => s.replace(/[^\d+]/g, "")).filter(Boolean),
   /** Skip X-Twilio-Signature checks (local simulator only). */
   skipSignature: env.SKIP_TWILIO_SIGNATURE === "1",

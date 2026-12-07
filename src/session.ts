@@ -29,7 +29,11 @@ export interface CallRecord {
   from: string;
   startedAt: string;
   endedAt?: string;
-  turns: { role: "caller" | "character" | "coach" | "system"; text: string; interrupted?: boolean }[];
+  turns: RecordTurn[];
+  /** True if the phone call was recorded (audio stays at Twilio). */
+  recorded?: boolean;
+  /** "demo" when the AI played the professional. */
+  mode?: "you" | "demo";
   usage: Usage;
   coachCount: number;
   slower: boolean;
@@ -37,7 +41,18 @@ export interface CallRecord {
   firstWordMs: number[];
 }
 
+export interface RecordTurn {
+  role: "caller" | "character" | "coach" | "system";
+  text: string;
+  interrupted?: boolean;
+  /** Milliseconds since the call started. */
+  at?: number;
+  /** For replies: milliseconds from the caller finishing to the first word. */
+  waitMs?: number;
+}
+
 interface Active {
+  firstWordMs?: number;
   reply: ReplyStream;
   text: string;
   speaker: "character" | "coach";
@@ -63,9 +78,9 @@ export class CallSession {
     this.record = {
       callSid, scene: scene.id, title: scene.title, planId: opts.planId, channel: opts.channel,
       from, startedAt: new Date().toISOString(),
-      turns: [{ role: "character", text: scene.greeting }],
+      turns: [{ role: "character", text: scene.greeting, at: 0 }],
       usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
-      coachCount: 0, slower: false, firstWordMs: [],
+      coachCount: 0, slower: false, firstWordMs: [], mode: scene.mode ?? "you",
     };
     // Twilio speaks the greeting (welcomeGreeting). The API wants the caller to
     // speak first, so the connection itself stands in as the first user turn.
@@ -82,11 +97,11 @@ export class CallSession {
   onPrompt(text: string) {
     const lang = requestedLanguage(text, this.language || this.scene.language);
     if (lang) {
-      this.record.turns.push({ role: "caller", text });
+      this.log({ role: "caller", text });
       return this.switchLanguage(lang.code, lang.name);
     }
     this.stopSpeaking();
-    this.record.turns.push({ role: "caller", text });
+    this.log({ role: "caller", text });
     this.turns.push({ role: "user", content: text });
 
     let speaker: "character" | "coach" = "character";
@@ -131,7 +146,7 @@ export class CallSession {
     if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(code)) return;
     this.language = code;
     this.stopSpeaking();
-    this.record.turns.push({ role: "caller", text: `(switches the call to ${name})` });
+    this.log({ role: "caller", text: `(switches the call to ${name})` });
     this.turns.push({ role: "user", content: `(I'd like to continue this call in ${name}.)` });
     this.addSystem(
       `The caller switched the practice language to ${name} (${code}). From now on, speak only ${name}, at the caller's level. Stay in character and continue the scene where it was; first acknowledge the switch in ${name} with a few words, the way this person would (for example "Sure, no problem."), then carry on. Do not mention being a practice character, an AI or Rehearsal Line.`,
@@ -140,9 +155,15 @@ export class CallSession {
     return this.speak("character");
   }
 
+  private readonly t0 = Date.now();
+  /** Add a line to the saved transcript, stamped with the time since the call started. */
+  private log(turn: RecordTurn) {
+    this.record.turns.push({ ...turn, at: Date.now() - this.t0 });
+  }
+
   private addSystem(text: string) {
     this.turns.push({ role: "system", content: text } as Turn);
-    this.record.turns.push({ role: "system", text });
+    this.log({ role: "system", text });
   }
 
   private async speak(speaker: "character" | "coach") {
@@ -154,6 +175,7 @@ export class CallSession {
         if (active.finished) break;
         if (!active.text) {
           const ms = Date.now() - started;
+          active.firstWordMs = ms;
           this.record.firstWordMs.push(ms);
           console.log(`[timing] first word after ${ms} ms`);
         }
@@ -184,7 +206,7 @@ export class CallSession {
     if (!said) return;
     const stored = interrupted ? `${said} —` : said;
     this.turns.push({ role: "assistant", content: stored });
-    this.record.turns.push({ role: active.speaker, text: stored, ...(interrupted ? { interrupted } : {}) });
+    this.log({ role: active.speaker, text: stored, ...(interrupted ? { interrupted } : {}), ...(active.firstWordMs !== undefined ? { waitMs: active.firstWordMs } : {}) });
   }
 
   /** Cut the current reply. `heard` is what the caller actually heard, if known. */

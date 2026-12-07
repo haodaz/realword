@@ -88,6 +88,53 @@ function languageVariants(id: string, img: (name: string) => string | undefined)
   return Object.fromEntries(langs.map((l) => [l, { image: img(id + "--" + l), talk: img(id + "--" + l + "-talk") ?? null, blink: img(id + "--" + l + "-blink") ?? null }]));
 }
 
+// ---------- admin: every call, with quality numbers ----------
+function allCalls() {
+  const dir = join(config.dataDir, "calls");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+}
+function summarize(r: any) {
+  const turns: any[] = r.turns || [];
+  const waits = turns.map((t) => t.waitMs).filter((n) => typeof n === "number");
+  const fw: number[] = waits.length ? waits : r.firstWordMs || [];
+  const sorted = [...fw].sort((a, b) => a - b);
+  return {
+    callSid: r.callSid, startedAt: r.startedAt, title: r.title ?? r.scene, scene: r.scene, channel: r.channel ?? "phone",
+    from: r.from || "", minutes: r.minutes ?? null, callerTurns: turns.filter((t) => t.role === "caller").length,
+    waitMedianMs: sorted.length ? sorted[sorted.length >> 1] : null, waitMaxMs: sorted.length ? sorted[sorted.length - 1] : null,
+    interruptions: turns.filter((t) => t.interrupted).length, coach: r.coachCount ?? 0,
+    cost: r.total ?? null, summary: r.feedback?.summary ?? null, recorded: !!r.recorded, mode: r.mode ?? null,
+  };
+}
+async function admin(req: IncomingMessage, res: ServerResponse, url: URL) {
+  const code = String(req.headers["x-admin-code"] || url.searchParams.get("code") || "");
+  if (!config.adminCode || code !== config.adminCode) return json(res, 401, { error: "admin code required" });
+  const path = url.pathname;
+  if (path === "/api/admin/calls") {
+    return json(res, 200, allCalls().map(summarize).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
+  }
+  if (path.startsWith("/api/admin/calls/")) {
+    const sid = path.slice("/api/admin/calls/".length);
+    const file = join(config.dataDir, "calls", `${sid}.json`);
+    if (!/^[\w-]+$/.test(sid) || !existsSync(file)) return json(res, 404, { error: "not found" });
+    return res.writeHead(200, { "content-type": "application/json" }).end(readFileSync(file));
+  }
+  if (path.startsWith("/api/admin/recording/")) {
+    // Stream the call recording from Twilio (kept there, never stored here).
+    const sid = path.slice("/api/admin/recording/".length);
+    if (!/^CA[0-9a-f]{32}$/.test(sid)) return json(res, 400, { error: "bad call id" });
+    const client = twilio(config.twilioAccountSid, config.twilioAuthToken);
+    const [rec] = await client.recordings.list({ callSid: sid, limit: 1 });
+    if (!rec) return json(res, 404, { error: "no recording" });
+    const auth = "Basic " + Buffer.from(`${config.twilioAccountSid}:${config.twilioAuthToken}`).toString("base64");
+    const audio = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${config.twilioAccountSid}/Recordings/${rec.sid}.mp3`, { headers: { Authorization: auth } });
+    res.writeHead(audio.status, { "content-type": "audio/mpeg" });
+    return res.end(Buffer.from(await audio.arrayBuffer()));
+  }
+  return json(res, 404, { error: "not found" });
+}
+
 const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 
 function serveStatic(pathname: string, res: ServerResponse) {
@@ -124,7 +171,8 @@ const server = createServer(async (req, res) => {
       }
       const scene = plan ? sceneForPlan(plan, scenes) : scenes.get(sceneId || config.defaultScene) ?? scenes.get(config.defaultScene)!;
       console.log(`[call] incoming from ${params.From ? params.From.slice(0, -4) + "****" : "?"} → ${plan ? `plan ${plan.code}` : `scene ${scene.id}`}`);
-      return twimlReply(res, connectTwiml(host, scene, plan ? { plan: plan.id } : { scene: scene.id }));
+      const notice = config.recordCalls ? `  <Say>This practice call is recorded so you can review it later.</Say>\n` : "";
+      return twimlReply(res, notice + connectTwiml(host, scene, plan ? { plan: plan.id } : { scene: scene.id }));
     }
 
     // ---- web app API ----
@@ -192,6 +240,7 @@ const server = createServer(async (req, res) => {
       return plan ? json(res, 200, plan) : json(res, 404, { error: "not found" });
     }
     if (path === "/api/practices" && req.method === "GET") return json(res, 200, recentPractices());
+    if (path.startsWith("/api/admin/")) return admin(req, res, url);
     if (path.startsWith("/api/practices/") && req.method === "GET") {
       const sid = path.slice("/api/practices/".length);
       const file = join(config.dataDir, "calls", `${sid}.json`);
@@ -243,6 +292,11 @@ function handleLive(ws: WebSocket, channel: "phone" | "web") {
         const callSid = channel === "web" ? `WEB-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}` : msg.callSid;
         session = new CallSession(ws, scene, callSid, msg.from || "", { planId: plan?.id, channel });
         console.log(`[${channel}] ${callSid} connected: ${scene.title}`);
+        if (channel === "phone" && config.recordCalls && config.twilioAccountSid) {
+          twilio(config.twilioAccountSid, config.twilioAuthToken).calls(callSid).recordings.create({ recordingChannels: "dual" })
+            .then(() => { if (session) session.record.recorded = true; })
+            .catch((e) => console.error("[record] failed:", e.message));
+        }
         if (channel === "web") ws.send(JSON.stringify({ type: "started", callSid, title: scene.title, character: scene.character, language: scene.language }));
         break;
       }
