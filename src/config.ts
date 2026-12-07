@@ -19,6 +19,11 @@ export const config = {
   /** Hard stop so a forgotten call can't run up the bill. */
   maxCallMinutes: Number(env.MAX_CALL_MINUTES || 10),
   twilioAuthToken: env.TWILIO_AUTH_TOKEN || "",
+  twilioAccountSid: env.TWILIO_ACCOUNT_SID || "",
+  /** The Twilio number calls come from (E.164, e.g. +12125551234). */
+  twilioPhoneNumber: env.TWILIO_PHONE_NUMBER || "",
+  /** "Call me" only rings these numbers (comma-separated E.164), so nobody can use the app to call anyone else. */
+  callAllowlist: (env.CALL_ALLOWLIST || "").split(",").map((s) => s.replace(/[^\d+]/g, "")).filter(Boolean),
   /** Skip X-Twilio-Signature checks (local simulator only). */
   skipSignature: env.SKIP_TWILIO_SIGNATURE === "1",
   dataDir: new URL("../data/", import.meta.url).pathname,

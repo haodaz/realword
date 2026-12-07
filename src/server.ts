@@ -151,7 +151,7 @@ const server = createServer(async (req, res) => {
     if (path === "/api/status" && req.method === "GET") {
       return json(res, 200, {
         llm: config.llmMode, liveModel: config.liveModel, plannerModel: config.plannerModel,
-        phone: { number: process.env.TWILIO_PHONE_NUMBER || null },
+        phone: { number: config.twilioPhoneNumber || null, callMe: !!(config.twilioPhoneNumber && config.publicHost && config.callAllowlist.length) },
       });
     }
     if (path === "/api/planner" && req.method === "POST") {
@@ -159,6 +159,28 @@ const server = createServer(async (req, res) => {
       if (typeof body.text !== "string" || !body.text.trim()) return json(res, 400, { error: "text required" });
       const out = await plannerTurn(scenes, Array.isArray(body.messages) ? body.messages : [], body.text.trim());
       return json(res, 200, out);
+    }
+    if (path === "/api/call" && req.method === "POST") {
+      // "Call me": Twilio rings the person's phone and connects it to the practice.
+      const { planId, to } = JSON.parse(await readBody(req));
+      const plan = typeof planId === "string" ? getPlan(planId) : null;
+      const number = String(to || "").replace(/[^\d+]/g, "");
+      if (!plan) return json(res, 400, { error: "unknown practice" });
+      if (!/^\+\d{8,15}$/.test(number)) return json(res, 400, { error: "Use the full number with country code, e.g. +1 212 555 1234." });
+      if (!config.callAllowlist.includes(number)) return json(res, 403, { error: "This number isn't on the allowed list (CALL_ALLOWLIST)." });
+      if (!config.twilioAccountSid || !config.twilioAuthToken || !config.twilioPhoneNumber || !config.publicHost) {
+        return json(res, 503, { error: "Phone calls aren't set up yet (Twilio number or public address missing)." });
+      }
+      const client = twilio(config.twilioAccountSid, config.twilioAuthToken);
+      const call = await client.calls.create({
+        to: number,
+        from: config.twilioPhoneNumber,
+        url: `https://${config.publicHost}/twiml?plan=${plan.id}`,
+        method: "POST",
+        timeLimit: config.maxCallMinutes * 60 + 30,
+      });
+      console.log(`[call] calling ${number.slice(0, -4)}**** for plan ${plan.code}`);
+      return json(res, 200, { callSid: call.sid, status: call.status });
     }
     if (path === "/api/plans" && req.method === "POST") {
       const input = JSON.parse(await readBody(req)) as PlanInput;

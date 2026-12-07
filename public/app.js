@@ -21,7 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
+    castTitle: "Meet your cast", callMeTitle: "Call my phone", callMe: "Call me", callMeHint: "Your phone will ring in a few seconds. Feedback appears in Recent practices after you hang up.", callMeOff: "Phone calls aren't switched on yet.", callMeRinging: "Calling you now… pick up!", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navStory: "Our story", navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -66,7 +66,7 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
+    castTitle: "认识你的练习对象", callMeTitle: "打到我的手机", callMe: "打给我", callMeHint: "几秒后你的手机会响。挂断后，反馈会出现在「最近的练习」里。", callMeOff: "电话功能还没开通。", callMeRinging: "正在给你打电话……请接听！", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navStory: "产品故事", navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "真话热线", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
@@ -462,11 +462,16 @@ function setupHtml() {
       <div class="field"><label>${t("fFeedbackLang")}</label><input name="feedbackLanguage" value="${esc(p.feedbackLanguage)}"></div>
     </div>
     <div class="field"><label>${t("fGreeting")}</label><input name="greeting" value="${esc(p.greeting)}"></div>
-    ${chat.plan ? `<div class="phone-note">${t("phoneCode")} <b>${esc(chat.plan.code)}</b>${phone ? t("phoneReady", esc(phone)) : t("phoneLater")}</div>` : ""}
+    ${panel.phone ? `<div class="phone-box" id="phoneBox">
+      <div class="pb-title">${t("callMeTitle")}</div>
+      <div class="pb-row"><input id="myPhone" inputmode="tel" placeholder="+1 212 555 1234" value="${esc(store.get("rl.phone", ""))}"><button class="btn primary" id="callMe" ${status.phone?.callMe ? "" : "disabled"}>${t("callMe")}</button></div>
+      <div class="hint" id="callMeStatus">${status.phone?.callMe ? t("callMeHint") : t("callMeOff")}</div>
+      ${chat.plan ? `<div class="pb-or">${t("phoneCode")} <b>${esc(chat.plan.code)}</b>${phone ? t("phoneReady", esc(phone)) : t("phoneLater")}</div>` : ""}
+    </div>` : ""}
   </div>
   <div class="app-foot">
     <button class="btn primary big" id="startWeb"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg>${t("startWeb")}</button>
-    <button class="btn big" id="getCode"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${chat.plan ? t("codeShown") : t("byPhone")}</button>
+    <button class="btn big" id="getCode"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${t("byPhone")}</button>
   </div>`;
 }
 
@@ -505,7 +510,22 @@ function bindSetup() {
     room.start(plan);
     renderChat();
   };
-  $("#getCode").onclick = async () => { await ensurePlan(); renderPanel(); };
+  $("#getCode").onclick = async () => { await ensurePlan(); panel.phone = true; renderPanel(); const b = $("#phoneBox"); if (b) b.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  const callBtn = $("#callMe");
+  if (callBtn) callBtn.onclick = async () => {
+    const to = $("#myPhone").value.trim();
+    store.set("rl.phone", to);
+    const st = $("#callMeStatus");
+    callBtn.disabled = true;
+    try {
+      const plan = await ensurePlan();
+      await api("/api/call", { planId: plan.id, to });
+      st.textContent = t("callMeRinging");
+      chat.items.push({ kind: "card", view: "setup", sceneId: plan.sceneId, lang: plan.language, mode: plan.mode, title: t("practising", plan.title), meta: `${t("phone")} · ${to}` });
+      saveChat(); renderStream();
+    } catch (err) { st.textContent = err.message; }
+    setTimeout(() => { if (callBtn.isConnected) callBtn.disabled = false; }, 8000);
+  };
 }
 
 function feedbackBody(r) {
