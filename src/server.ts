@@ -135,6 +135,8 @@ const server = createServer(async (req, res) => {
           // Video-call frames: neutral, mouth open (talking), eyes closed (blink).
           image: img(s.id) ?? null, talk: img(`${s.id}-talk`) ?? null, blink: img(`${s.id}-blink`) ?? null,
           cover: img(`cover-${s.id}`) ?? null,
+          // The professional the AI plays in demo mode.
+          pro: img(`pro-${s.id}`) ? { image: img(`pro-${s.id}`), talk: img(`pro-${s.id}-talk`) ?? null, blink: img(`pro-${s.id}-blink`) ?? null } : null,
           // Language variants: img/<id>--<lang>.webp (+ -talk, -blink), e.g. a Tokyo host for Japanese.
           variants: languageVariants(s.id, img),
         })),

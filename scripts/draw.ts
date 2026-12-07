@@ -28,6 +28,21 @@ const CAST: Record<string, { bg: string; who: string }> = {
   "language-cafe": { bg: "soft mint green", who: "a cheerful young café host in their twenties, striped shirt with a little apron, a pencil behind the ear" },
   // Language variants of a scene's character: "<scene>--<lang>" (used when the practice is in that language).
   "language-cafe--ja": { bg: "soft mint green", who: "Yui, a cheerful young café host at a small café in Tokyo, Japanese, neat short bob with bangs, crisp white shirt with a dark navy apron, a small blank name badge, a warm welcoming smile" },
+  // "Hear a pro first": the skilled professional the AI plays in demo mode ("pro-<scene>").
+  "pro-interview": { bg: "", who: "Sam, a well-prepared job candidate in their mid twenties, Latino, neat short hair, crisp light shirt, confident warm smile" },
+  "pro-dev-standup": { bg: "", who: "Kenji, a senior backend engineer in his thirties, Japanese, short tousled hair, navy beanie, olive overshirt, calm focused look" },
+  "pro-nurse-handoff": { bg: "", who: "Grace, an experienced charge nurse in her fifties, Filipino, short dark hair with a few greys, teal scrubs, a badge reel, reassuring smile" },
+  "pro-negotiation": { bg: "", who: "Sofia, a procurement lead in her forties, Italian, dark wavy shoulder-length hair, charcoal blazer, calm confident look" },
+  "pro-founder-pitch": { bg: "", who: "Leo, a startup founder in his thirties, Black, short twists, plain white t-shirt under a navy blazer, energetic smile" },
+  "pro-sales-discovery": { bg: "", who: "Omar, an account executive in his thirties, Middle Eastern, short neat beard, crisp light-blue shirt, attentive friendly expression" },
+  "pro-support-escalation": { bg: "", who: "Tasha, a senior customer support specialist in her thirties, Black, curly hair in a puff, headset, soft warm expression" },
+  "pro-pm-update": { bg: "", who: "Aisha, a product manager in her thirties, wearing a dusty-rose hijab, mustard sweater, steady confident look" },
+  "pro-data-findings": { bg: "", who: "Ben, a senior data analyst in his thirties, white, rectangular glasses, brown cardigan, friendly thoughtful look" },
+  "pro-teacher-parent": { bg: "", who: "Laura, an elementary school teacher in her forties, light brown hair in a loose braid, green cardigan, school lanyard, kind smile" },
+  "pro-manager-feedback": { bg: "", who: "Elena, an experienced team lead in her forties, Eastern European, short silver-blonde pixie cut, black turtleneck, warm direct look" },
+  "pro-design-review": { bg: "", who: "Mina, a senior product designer in her thirties, Korean, black bob with blunt bangs, bold round earrings, lilac sweater" },
+  "pro-real-estate-offer": { bg: "", who: "Ray, a real-estate agent in his fifties, South Asian, salt-and-pepper hair, tan blazer over an open-collar shirt, reassuring smile" },
+  "pro-restaurant-supplier": { bg: "", who: "Antoine, a restaurant manager in his forties, French, slicked-back dark hair, white shirt with rolled sleeves and a dark bistro apron, composed look" },
   // Work talk
   "dev-standup": { bg: "", who: "Priya, an engineering manager in her thirties, South Asian, black hair in a loose bun, round glasses, cozy grey hoodie" },
   "nurse-handoff": { bg: "", who: "Marcus, a night-shift nurse in his thirties, Black, short hair, navy scrubs, a stethoscope around the neck, calm kind face" },

@@ -199,12 +199,13 @@ function playbookHtml(text) {
   return `<ul>${text.split("\n").map((l) => l.replace(/^[-*]\s*/, "").trim()).filter(Boolean).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
 }
 /** The character's frames for this practice language (e.g. a Tokyo host for ja-JP). */
-function artFor(scene, lang = "") {
+function artFor(scene, lang = "", mode = "you") {
+  if (mode === "demo") return scene?.pro || {};
   const v = scene?.variants?.[lang.split("-")[0]];
   return v?.image ? v : { image: scene?.image, talk: scene?.talk, blink: scene?.blink };
 }
-function avatar(scene, size = "md", name, lang) {
-  const img = artFor(scene, lang).image;
+function avatar(scene, size = "md", name, lang, mode) {
+  const img = artFor(scene, lang, mode).image;
   const n = name || shortName(scene?.character) || "?";
   const initial = n.replace(/^(Professor|Dr\.?|Mr\.?|Ms\.?)\s+/i, "").charAt(0).toUpperCase();
   return `<span class="avatar ${size} bg-${groupKey(scene?.group)}">${img ? `<img src="/${esc(img)}" alt="">` : esc(initial)}</span>`;
@@ -376,7 +377,7 @@ function renderStream(thinking = false) {
   inner.innerHTML = chat.items.map((it, i) => {
     if (it.kind === "user") return `<div class="msg user">${esc(it.text)}</div>`;
     if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${md(it.text)}</div></div>`;
-    if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm", undefined, it.lang)}
+    if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm", undefined, it.lang, it.mode)}
         <div class="grow"><div class="title">${esc(it.title)}</div><div class="meta">${esc(it.meta)}</div></div><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
     return "";
   }).join("") + (thinking ? `<div class="msg ai typing"><span class="bot">${BOT}</span><div class="body">${t("thinking")}</div></div>` : "");
@@ -443,7 +444,7 @@ function setupHtml() {
   const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${p[name] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const phone = status.phone?.number;
   return `<div class="app-body">
-    <div class="cast tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "lg", shortName(p.character), p.language)}<div><div class="title">${esc(shortName(p.character))}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div></div>
+    <div class="cast tint-${groupKey(s.group)} ${s.cover ? "has-art" : ""}">${s.cover ? `<img class="art" src="/${esc(s.cover)}" alt="">` : ""}<div class="tag">${avatar(s, "lg", shortName(p.mode === "demo" ? s.demoRole || p.character : p.character), p.language, p.mode)}<div><div class="title">${esc(shortName(p.mode === "demo" ? s.demoRole || p.character : p.character))}${p.mode === "demo" ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div></div></div>
     <div class="field"><label>${t("fScene")}</label><select name="sceneId">${scenes.map((x) => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(sceneTitle(x))}</option>`).join("")}</select></div>
     <div class="field"><label>${t("fName")}</label><input name="title" value="${esc(p.title)}"></div>
     <div class="field"><label>${t("fWho")}</label><input name="character" value="${esc(p.character)}"></div>
@@ -487,6 +488,7 @@ function bindSetup() {
   };
   app.querySelectorAll("[data-seg] button").forEach((b) => (b.onclick = () => {
     b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); changed();
+    if (b.parentElement.dataset.seg === "mode") { const top = $("#app .app-body").scrollTop; renderPanel(); $("#app .app-body").scrollTop = top; }
   }));
   const ensurePlan = async () => {
     chat.proposal = readSetup();
@@ -496,7 +498,7 @@ function bindSetup() {
   };
   $("#startWeb").onclick = async () => {
     const plan = await ensurePlan();
-    chat.items.push({ kind: "card", view: "room", sceneId: plan.sceneId, lang: plan.language, title: t("practising", plan.title), meta: `${plan.character} · ${t("inBrowser")}` });
+    chat.items.push({ kind: "card", view: "room", sceneId: plan.sceneId, lang: plan.language, mode: plan.mode, title: t("practising", plan.title), meta: `${plan.character} · ${t("inBrowser")}` });
     saveChat();
     panel = { view: "room" };
     room.start(plan);
@@ -712,7 +714,7 @@ const room = {
     clearTimeout(this.mouth); this.mouth = null;
     const imgs = document.querySelectorAll("#portrait img");
     const show = (name) => imgs.forEach((im) => im.classList.toggle("on", im.dataset.f === name || (name === "talk" && !a.talk && im.dataset.f === "base")));
-    const a = artFor(this.scene, this.plan?.language);
+    const a = artFor(this.scene, this.plan?.language, this.plan?.mode);
     if (on && a.talk) {
       let open = false;
       const tick = () => { open = !open; show(open ? "talk" : "base"); this.mouth = setTimeout(tick, open ? 110 + Math.random() * 90 : 90 + Math.random() * 140); };
@@ -744,7 +746,7 @@ const room = {
     }[this.state] || "";
   },
   html() {
-    const s = this.plan.mode === "demo" ? { group: this.scene?.group } : { ...this.scene, ...artFor(this.scene, this.plan.language) };
+    const s = { group: this.scene?.group, ...artFor(this.scene, this.plan.language, this.plan.mode) };
     const frames = s?.image
       ? `<img data-f="base" class="on" src="/${esc(s.image)}" alt="">${s.talk ? `<img data-f="talk" src="/${esc(s.talk)}" alt="">` : ""}${s.blink ? `<img data-f="blink" src="/${esc(s.blink)}" alt="">` : ""}`
       : `<div class="fallback bg-${groupKey(s?.group)}">${esc(this.speakerName().charAt(0))}</div>`;
