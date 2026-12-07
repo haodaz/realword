@@ -1,0 +1,57 @@
+// Scenes are plain Markdown files in /scenes. Adding a practice scene means
+// adding one file: a short header (between --- lines) and the character brief.
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+export interface Scene {
+  id: string;
+  title: string;
+  /** Who the caller talks to, e.g. "Dana Brooks, hiring manager". */
+  character: string;
+  /** BCP-47 code for speech recognition and the voice, e.g. en-US, es-ES. */
+  language: string;
+  /** First line the character says when the call connects. */
+  greeting: string;
+  /** Optional ConversationRelay TTS voice for this scene. */
+  voice?: string;
+  ttsProvider?: string;
+  /** Language the after-call feedback is written in. */
+  feedbackLanguage: string;
+  /** The character brief: who they are, what they want, how they talk. */
+  brief: string;
+}
+
+const SCENES_DIR = new URL("../scenes/", import.meta.url).pathname;
+
+export function parseScene(text: string, fileName: string): Scene {
+  const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!match) throw new Error(`${fileName}: missing --- header ---`);
+  const header: Record<string, string> = {};
+  for (const line of match[1].split("\n")) {
+    const i = line.indexOf(":");
+    if (i > 0) header[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  for (const key of ["id", "title", "character", "greeting"]) {
+    if (!header[key]) throw new Error(`${fileName}: header needs "${key}"`);
+  }
+  return {
+    id: header.id,
+    title: header.title,
+    character: header.character,
+    language: header.language || "en-US",
+    greeting: header.greeting,
+    voice: header.voice || undefined,
+    ttsProvider: header.ttsProvider || undefined,
+    feedbackLanguage: header.feedbackLanguage || "English",
+    brief: match[2].trim(),
+  };
+}
+
+export function loadScenes(dir = SCENES_DIR): Map<string, Scene> {
+  const scenes = new Map<string, Scene>();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".md")).sort()) {
+    const scene = parseScene(readFileSync(join(dir, file), "utf8"), file);
+    scenes.set(scene.id, scene);
+  }
+  return scenes;
+}
