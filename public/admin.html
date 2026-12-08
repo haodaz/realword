@@ -58,7 +58,9 @@
     .fb div { margin-bottom: 8px; }
     .fb b { display: block; font-size: 12.5px; color: var(--sub); }
     .gate { max-width: 360px; margin: 18vh auto; background: var(--panel); border-radius: 20px; padding: 24px; text-align: center; }
-    .gate input { width: 100%; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 14px; margin: 12px 0; font: inherit; text-align: center; }
+    .gate input { width: 100%; border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0; font: 600 20px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-align: center; outline: 0; }
+    .gate input:focus { border-color: #ffb9a6; }
+    .gate button { width: 100%; padding: 12px; font-size: 15px; }
     .gate button, .btn { border: 0; border-radius: 999px; padding: 9px 18px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; font: inherit; }
     .empty { padding: 40px; text-align: center; color: var(--sub); background: var(--panel); border-radius: 16px; }
     @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } .kpis { grid-template-columns: repeat(2, 1fr); } }
@@ -78,7 +80,7 @@
     let calls = [], current = null;
     const api = async (path) => {
       const r = await fetch(path, { headers: { "x-admin-code": code } });
-      if (r.status === 401) { localStorage.removeItem("rl.admin"); code = ""; gate("密码不对，请重新输入"); throw new Error("401"); }
+      if (r.status === 401) { const typed = code; localStorage.removeItem("rl.admin"); code = ""; gate(typed ? "密码不对，再看一下" : "", typed); throw new Error("401"); }
       return r.json();
     };
     const secs = (ms) => ms == null ? "—" : (ms / 1000).toFixed(1) + "s";
@@ -87,15 +89,14 @@
     const median = (xs) => { const s = xs.filter((x) => x != null).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : null; };
     const channelName = { phone: "电话", web: "网页" };
 
-    function gate(msg = "") {
-      $("#root").innerHTML = `<div class="gate"><h2 style="font-family:var(--display);margin:0">管理后台</h2><div class="meta">${esc(msg || "输入管理密码（在 .env.local 的 ADMIN_CODE）")}</div><input id="code" type="password" autocomplete="off"><button id="go">进入</button></div>`;
-      const go = () => { code = $("#code").value.trim(); localStorage.setItem("rl.admin", code); load(); };
+    function gate(msg = "", typed = "") {
+      $("#root").innerHTML = `<div class="gate"><h2 style="font-family:var(--display);margin:0">管理后台</h2><div class="meta" style="${msg ? "color:var(--red)" : ""}">${esc(msg || "从外网打开需要管理密码（.env.local 里的 ADMIN_CODE）")}</div><input id="code" type="text" value="${esc(typed)}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="latin" placeholder="管理密码" data-1p-ignore data-lpignore="true"><button id="go">进入</button></div>`;
+      const go = () => { code = $("#code").value.trim(); if (!code) return; localStorage.setItem("rl.admin", code); load(); };
       $("#go").onclick = go; $("#code").onkeydown = (e) => e.key === "Enter" && go(); $("#code").focus();
     }
     $("#logout").onclick = (e) => { e.preventDefault(); localStorage.removeItem("rl.admin"); code = ""; gate(); };
 
     async function load() {
-      if (!code) return gate();
       calls = await api("/api/admin/calls");
       render();
     }

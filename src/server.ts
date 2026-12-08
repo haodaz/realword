@@ -112,9 +112,17 @@ function summarize(r: any) {
     cost: r.total ?? null, summary: r.feedback?.summary ?? null, recorded: !!r.recorded, mode: r.mode ?? null,
   };
 }
+/** Opened on this computer (not through the public tunnel): no admin code needed. */
+function isLocal(req: IncomingMessage) {
+  const host = String(req.headers.host || "");
+  const viaTunnel = !!(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"]);
+  const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress || "");
+  return local && !viaTunnel && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+}
+
 async function admin(req: IncomingMessage, res: ServerResponse, url: URL) {
   const code = String(req.headers["x-admin-code"] || url.searchParams.get("code") || "");
-  if (!config.adminCode || code !== config.adminCode) return json(res, 401, { error: "admin code required" });
+  if (!isLocal(req) && (!config.adminCode || code !== config.adminCode)) return json(res, 401, { error: "admin code required" });
   const path = url.pathname;
   if (path === "/api/admin/calls") {
     return json(res, 200, allCalls().map(summarize).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
@@ -157,6 +165,17 @@ const server = createServer(async (req, res) => {
   const path = url.pathname;
   try {
     // ---- phone (Twilio webhooks) ----
+    if (req.method === "POST" && path === "/twiml/voices") {
+      // Voice audition: the same line read by several Mandarin voices, so a person can choose by ear.
+      const params = Object.fromEntries(new URLSearchParams(await readBody(req)));
+      if (!signatureOk(req, url.toString(), params)) return res.writeHead(403).end();
+      const line = "早上好！人都到齐了，林浩、陈雨、王敏都在。今天先听谁的？";
+      const voices: [string, string][] = [
+        ["一号", "Google.cmn-CN-Chirp3-HD-Aoede"], ["二号", "Google.cmn-CN-Chirp3-HD-Charon"],
+        ["三号", "Google.cmn-CN-Wavenet-A"], ["四号", "Polly.Zhiyu-Neural"],
+      ];
+      return twimlReply(res, voices.map(([n, v]) => `  <Say language="cmn-CN" voice="Polly.Zhiyu-Neural">${n}。</Say>\n  <Say language="cmn-CN" voice="${v}">${line}</Say>\n  <Pause length="1"/>`).join("\n") + `\n  <Say language="cmn-CN" voice="Polly.Zhiyu-Neural">试听结束，谢谢。</Say>`);
+    }
     if (req.method === "POST" && (path === "/twiml" || path === "/twiml/code")) {
       const params = Object.fromEntries(new URLSearchParams(await readBody(req)));
       if (!signatureOk(req, url.toString(), params)) return res.writeHead(403).end();
