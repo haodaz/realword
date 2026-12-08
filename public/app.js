@@ -615,7 +615,8 @@ function readSetup() {
 function bindSetup() {
   const app = $("#app");
   const changed = () => { chat.proposal = readSetup(); chat.proposalEdited = true; chat.plan = null; saveChat(); };
-  app.querySelectorAll("input, textarea").forEach((el) => (el.oninput = changed));
+  // The phone-number field is not part of the practice; typing in it must not reset the plan.
+  app.querySelectorAll("input:not(#myPhone), textarea").forEach((el) => (el.oninput = changed));
   app.querySelector("select[name=language]").onchange = changed;
   app.querySelector("select[name=sceneId]").onchange = (e) => {
     const s = sceneById(e.target.value);
