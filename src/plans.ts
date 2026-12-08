@@ -99,7 +99,8 @@ const LEVEL_TEXT: Record<Level, string> = {
 /** The scene as it runs for this plan: the template brief plus the person's setup. */
 export function sceneForPlan(plan: Plan, scenes: Map<string, Scene>): Scene {
   const base = scenes.get(plan.sceneId)!;
-  if (plan.mode === "demo") return demoScene(plan, base);
+  if (base.proScene && plan.mode === "demo") return customerScene(plan, base);
+  if (plan.mode === "demo" && !base.proScene) return demoScene(plan, base);
   const setup = [
     plan.details && `The caller's situation and goals, in their words: ${plan.details}`,
     plan.character !== base.character && `In this practice you are: ${plan.character}.`,
@@ -117,8 +118,29 @@ export function sceneForPlan(plan: Plan, scenes: Map<string, Scene>): Scene {
     brief: [
       base.brief,
       `This practice was set up for this caller. Where it differs from the description above, follow it:\n${setup}`,
-      plan.briefing && `Background knowledge for this practice (facts about the company, role or situation). Use it to ask realistic, specific questions; never read it out:\n${plan.briefing}`,
+      plan.briefing && `Background knowledge and materials for this practice (facts about the company, product, role or situation). Use them naturally and accurately in the conversation; never read them out, and never invent facts beyond them:\n${plan.briefing}`,
       base.playbook && `What the caller is practising (how a skilled person handles this call). React naturally to whether they do it well; do not teach it unless the coach is asked:\n${base.playbook}`,
+    ].filter(Boolean).join("\n\n"),
+  };
+}
+
+/** In a pro scene (e.g. consultant demo), "demo" means swap: the caller is the professional, the AI is the customer. */
+function customerScene(plan: Plan, base: Scene): Scene {
+  return {
+    ...base,
+    proScene: false,
+    mode: "you",
+    title: plan.title,
+    character: base.customerRole || "a realistic customer",
+    language: plan.language,
+    greeting: base.customerGreeting || plan.greeting,
+    feedbackLanguage: plan.feedbackLanguage,
+    brief: [
+      base.customer || "You are a realistic customer; the caller is the professional serving you.",
+      plan.details && `The situation, in the caller's words: ${plan.details}`,
+      plan.briefing && `The product materials the caller is selling from (you don't know these details unless they tell you; use them only to notice wrong claims):\n${plan.briefing}`,
+      base.playbook && `What the caller is practising (how a skilled consultant handles this call). React naturally to whether they do it well; do not teach it:\n${base.playbook}`,
+      LEVEL_TEXT[plan.level],
     ].filter(Boolean).join("\n\n"),
   };
 }

@@ -17,6 +17,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "dotenv": "^16.4.5",
+    "mammoth": "^1.13.1",
     "twilio": "^6.4.0",
     "ws": "^8.18.0",
     "zod": "^4.6.7"

@@ -38,6 +38,12 @@ export interface Scene {
   demo?: string;
   /** How a skilled person thinks about this call: framework, moves, phrases. Shown to the caller too. */
   playbook?: string;
+  /** The AI is always the skilled professional here (e.g. a consultant demo); feedback studies the AI. */
+  proScene?: boolean;
+  /** For proScene: who the AI plays when the caller practises being the professional. */
+  customerRole?: string;
+  customerGreeting?: string;
+  customer?: string;
   /** Set on a running practice: "demo" when the AI is the skilled speaker. */
   mode?: "you" | "demo";
 }
@@ -73,16 +79,19 @@ export function parseScene(text: string, fileName: string): Scene {
     feedbackLanguage: header.feedbackLanguage || "English",
     ...sections(match[2]),
     demoRole: header.demoRole || undefined,
+    proScene: /^(yes|true)$/i.test(header.proScene || ""),
+    customerRole: header.customerRole || undefined,
+    customerGreeting: header.customerGreeting || undefined,
     demoGreeting: header.demoGreeting || undefined,
   };
 }
 
 /** Body = brief, then optional "## Demo" and "## Playbook" sections. */
 function sections(body: string) {
-  const parts = body.split(/^## (Demo|Playbook)\s*$/m);
-  const out: { brief: string; demo?: string; playbook?: string } = { brief: parts[0].trim() };
+  const parts = body.split(/^## (Demo|Playbook|Customer)\s*$/m);
+  const out: { brief: string; demo?: string; playbook?: string; customer?: string } = { brief: parts[0].trim() };
   for (let i = 1; i < parts.length; i += 2) {
-    const key = parts[i].toLowerCase() as "demo" | "playbook";
+    const key = parts[i].toLowerCase() as "demo" | "playbook" | "customer";
     out[key] = parts[i + 1].trim();
   }
   return out;

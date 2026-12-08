@@ -15,6 +15,7 @@ import { plannerTurn } from "./planner.js";
 import { createPlan, getPlan, listPlans, planByCode, sceneForPlan, type PlanInput } from "./plans.js";
 import { loadScenes, type Scene } from "./scenes.js";
 import { CallSession } from "./session.js";
+import { saveUpload } from "./uploads.js";
 import { LANGUAGES } from "./languages.js";
 
 const scenes = loadScenes();
@@ -28,7 +29,7 @@ function readBody(req: IncomingMessage): Promise<string> {
     let raw = "";
     req.on("data", (c) => {
       raw += c;
-      if (raw.length > 1_000_000) reject(new Error("body too large"));
+      if (raw.length > 15_000_000) reject(new Error("body too large"));
     });
     req.on("end", () => resolve(raw));
   });
@@ -233,6 +234,11 @@ const server = createServer(async (req, res) => {
       console.log(`[call] calling ${number.slice(0, -4)}**** for plan ${plan.code}`);
       return json(res, 200, { callSid: call.sid, status: call.status });
     }
+    if (path === "/api/upload" && req.method === "POST") {
+      const body = JSON.parse(await readBody(req));
+      try { return json(res, 200, await saveUpload(String(body.name || "file"), String(body.type || ""), String(body.data || ""))); }
+      catch (err) { return json(res, 400, { error: err instanceof Error ? err.message : "upload failed" }); }
+    }
     if (path === "/api/planner/stream" && req.method === "POST") {
       // Same as /api/planner, but streams NDJSON events so the person sees the work as it happens.
       const body = JSON.parse(await readBody(req));
@@ -240,7 +246,8 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "application/x-ndjson", "cache-control": "no-cache" });
       const send = (ev: object) => res.write(JSON.stringify(ev) + "\n");
       try {
-        const out = await plannerTurn(scenes, Array.isArray(body.messages) ? body.messages : [], body.text.trim(), send, body.lang === "zh" ? "zh" : "en");
+        const atts = Array.isArray(body.attachments) ? body.attachments.filter((a: any) => /^[0-9a-f]{16}$/.test(a?.id)).slice(0, 5) : [];
+        const out = await plannerTurn(scenes, Array.isArray(body.messages) ? body.messages : [], body.text.trim(), send, body.lang === "zh" ? "zh" : "en", atts);
         send({ type: "done", ...out });
       } catch (err) {
         send({ type: "error", message: err instanceof Error ? err.message : "planner failed" });

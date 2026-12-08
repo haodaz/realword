@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { config } from "./config.js";
 import type { PlanInput } from "./plans.js";
 import type { Scene } from "./scenes.js";
+import { attachmentMarker, expandAttachments } from "./uploads.js";
 
 const client = config.llmMode === "claude" ? new Anthropic() : null;
 
@@ -31,6 +32,8 @@ Knowledge matters more than words. A practice is only realistic if the other sid
 - When the person names a real company, school or program, or a specific role, use web_search (two or three searches at most) to learn what matters: what the organisation does, its customers and products, values and recent news, what the role involves and what interviewers for it usually probe. For a role without a named company, you may search for what that role's interviews typically cover.
 - Write a briefing for the person in the language they chat in: five to eight short lines covering key facts (with the source site in brackets), what they will likely be asked or what matters most in this call, and two or three terms or phrases worth knowing. The character also receives the briefing and will use it to ask specific questions.
 - For workplace scenes (the Work talk group: stand-ups, handoffs, negotiation, pitches, sales, support, updates, feedback and more), the briefing can be the situation details they need: the facts they'll talk about. Each scene already has a playbook of how a skilled person thinks; you do not need to repeat it.
+- Materials: the person may attach documents (PDF, Word, text, images). Read them closely. Put the facts the practice needs into the briefing: for a product or service that means what it is, who it's for, packages and prices, results and proof, common questions and honest limits. Materials can make the briefing longer (up to about 25 short lines); keep facts exact and never add ones the materials don't support.
+- When someone wants to hear how a good consultant or salesperson would present their product (for example an education consulting service), use consultant-demo: the AI becomes that consultant using the materials, and the person plays the parent, student or customer. Set character to a fitting consultant name and the company from the materials. For this scene, mode "you" means the AI is the consultant and the person plays the customer (the default); mode "demo" swaps roles: the person practises being the consultant and the AI plays the customer.
 - Mode: "you" means the person speaks and the AI plays the other side. "demo" means the AI plays a skilled professional doing it first and the person listens and can ask why. Suggest demo first when the person says they don't know how to say it or wants to hear an example; otherwise use "you". Mention in one sentence that they can switch between the two on the card.`;
 }
 
@@ -74,8 +77,8 @@ export interface PlannerReply {
 export type PlannerEvent = { type: "step"; text: string } | { type: "text"; delta: string };
 
 const STEPS = {
-  zh: { understand: "理解你的需求", search: (q: string) => `上网查：${q}`, found: (n: number, sites: string) => `找到 ${n} 条资料${sites ? "（" + sites + "）" : ""}`, design: "设计角色和练习卡", notes: "写通话前备忘", reply: "整理给你的说明" },
-  en: { understand: "Reading what you need", search: (q: string) => `Searching the web: ${q}`, found: (n: number, sites: string) => `Found ${n} sources${sites ? " (" + sites + ")" : ""}`, design: "Designing the character and the practice card", notes: "Writing your pre-call notes", reply: "Writing a short note for you" },
+  zh: { understand: "理解你的需求", read: (n: string) => `读你给的资料：${n}`, search: (q: string) => `上网查：${q}`, found: (n: number, sites: string) => `找到 ${n} 条资料${sites ? "（" + sites + "）" : ""}`, design: "设计角色和练习卡", notes: "写通话前备忘", reply: "整理给你的说明" },
+  en: { understand: "Reading what you need", read: (n: string) => `Reading your materials: ${n}`, search: (q: string) => `Searching the web: ${q}`, found: (n: number, sites: string) => `Found ${n} sources${sites ? " (" + sites + ")" : ""}`, design: "Designing the character and the practice card", notes: "Writing your pre-call notes", reply: "Writing a short note for you" },
 };
 
 export async function plannerTurn(
@@ -84,9 +87,11 @@ export async function plannerTurn(
   userText: string,
   emit: (ev: PlannerEvent) => void = () => {},
   lang: "zh" | "en" = "en",
+  attachments: { id: string; name: string }[] = [],
 ): Promise<PlannerReply> {
   const L = STEPS[lang] ?? STEPS.en;
   emit({ type: "step", text: L.understand });
+  if (attachments.length) emit({ type: "step", text: L.read(attachments.map((a) => a.name).join(", ")) });
   const messages = [...history];
   // If the last proposal is still open, close the tool call before the new message.
   const last = messages[messages.length - 1];
@@ -98,6 +103,7 @@ export async function plannerTurn(
       }
     }
   }
+  for (const a of attachments) content.push({ type: "text", text: attachmentMarker(a.id, a.name) });
   content.push({ type: "text", text: userText });
   messages.push({ role: "user", content });
 
@@ -116,7 +122,7 @@ export async function plannerTurn(
       max_tokens: 6000,
       system: systemPrompt(scenes),
       tools,
-      messages,
+      messages: expandAttachments(messages),
       output_config: { effort: "low" },
     });
     // Turn the model's work into steps the person can watch.

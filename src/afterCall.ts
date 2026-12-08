@@ -30,7 +30,7 @@ export async function afterCall(record: CallRecord, scene: Scene) {
       .map((t) => `${t.role === "caller" ? "CALLER" : t.role === "coach" ? "COACH" : "CHARACTER"}: ${t.text}`)
       .join("\n");
     try {
-      const demo = scene.mode === "demo";
+      const demo = scene.mode === "demo" || !!scene.proScene;
       const lines = [
         demo
           ? `You are the coach on Rehearsal Line, where people learn to speak well in calls that matter. The learner just listened to a demonstration: the AI played ${scene.character} in the scene "${scene.title}", and the learner (CALLER) played the other side and could ask questions.`

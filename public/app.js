@@ -21,7 +21,15 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", stepUnderstand: "Reading what you need", traceDone: (n) => `How I set this up (${n} steps)`, callMeTitle: "Call my phone", callMe: "Call me", callMeHint: "Your phone will ring in a few seconds. Feedback appears in Recent practices after you hang up.", callMeOff: "Phone calls aren't switched on yet.", callMeRinging: "Calling you now… pick up!", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
+    castTitle: "Meet your cast", modeProAi: "AI is the consultant", modeProMe: "I'm the consultant", modeProHint: "By default the AI shows how a top consultant talks and you play the customer. Switch to practise selling yourself; the AI plays a tricky customer.", attach: "Materials", attachHint: "Give the AI your materials: PDF, Word, text or images", uploading: "uploading…",
+    quickStarts: [
+      { scene: "interview", title: "A phone interview", text: "I have a phone interview next week for a product manager role and want to practise the tough questions." },
+      { scene: "pm-standup", title: "Run a stand-up", text: "I'm a PM and want to practise running a stand-up where I get real progress and blockers from my team." },
+      { scene: "consultant-demo", title: "Hear a great consultant", text: "Show me how a great education consultant would talk to a worried parent. I'll play the parent." },
+      { scene: "lab-meeting", title: "Lab meeting report", text: "I need to report my research progress to my supervisor this week, including a result that didn't work." },
+      { scene: "language-cafe", title: "Practise Japanese", text: "I'm learning Japanese and want to practise booking a restaurant by phone." },
+      { scene: "vent-friend", title: "Talk it through", text: "I've had a hard month and want to practise telling a friend how I really feel." },
+    ], stepUnderstand: "Reading what you need", traceDone: (n) => `How I set this up (${n} steps)`, callMeTitle: "Call my phone", callMe: "Call me", callMeHint: "Your phone will ring in a few seconds. Feedback appears in Recent practices after you hang up.", callMeOff: "Phone calls aren't switched on yet.", callMeRinging: "Calling you now… pick up!", fMode: "Mode", modeYou: "I'll speak", modeDemo: "Hear a pro first", modeHint: "In the demo, the AI plays a skilled professional and you play the other side. Ask \"why did you say it that way?\" any time.", fBriefing: "Notes before the call", briefingHint: "Facts, what matters, terms to know. The other side knows these too.", playbookTitle: "How a pro thinks about this call", notesBtn: "Notes", yourTurnNow: "Now you try", thinkingH: "Head: how it was organised", heartH: "Heart: how you treated them", demoTag: "Demo", waysTitle: "Three ways to practise", wayAi: "Tell the AI", wayAiD: "Describe your call in any language; it sets up the practice.", wayScenes: "Pick a scene", wayScenesD: "Interviews, language, small talk, dates, tough calls.", wayPhone: "Call the line", wayPhoneD: "Dial in and type your practice code. Voice only, like the real thing.", wayPhoneHow: (n) => n ? `Call ${n}, then type the 4-digit code of a saved practice.` : "Phone practice opens once the phone number is set up. Every practice you save gets a 4-digit code for it.", streak: (n) => `${n}-day streak`, heroTitleHtml: "Rehearse the words <em>that matter.</em>", brand: "Rehearsal Line", callComplete: "Call complete!", callWith: (n) => `You talked with ${n}`, minutesStat: "minutes", linesStat: "things you said", newPhrases: "new phrases", camera: "Camera",
     navStory: "Our story", navRecords: "My records", recordsTitle: "My records", recordsLede: "Every practice you did, with what you said, what they said, and the feedback.", allChannels: "All", saidN: (n) => `${n} lines from you`, waitedLabel: "they started speaking after", navHome: "Home", navNew: "New practice", navScenes: "Scenes", navRecent: "Recent", noPractices: "No practices yet",
     eyebrow: "Rehearsal Line", heroTitle: "Which call do you want to rehearse?",
     heroPlaceholder: "Tell me about the call: who it's with, what it's for, what worries you. Any language is fine.",
@@ -66,7 +74,15 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", stepUnderstand: "理解你的需求", traceDone: (n) => `我是怎么安排的（${n} 步）`, callMeTitle: "打到我的手机", callMe: "打给我", callMeHint: "几秒后你的手机会响。挂断后，反馈会出现在「最近的练习」里。", callMeOff: "电话功能还没开通。", callMeRinging: "正在给你打电话……请接听！", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
+    castTitle: "认识你的练习对象", modeProAi: "AI 做顾问打样", modeProMe: "我来做顾问", modeProHint: "默认 AI 演金牌顾问给你打样，你演客户。切换后你来做顾问，AI 演一位难缠的客户。", attach: "资料", attachHint: "把资料交给 AI：PDF、Word、文本或图片", uploading: "上传中…",
+    quickStarts: [
+      { scene: "interview", title: "电话面试", text: "我下周有个产品经理的英文电话面试，想练一下难的问题。" },
+      { scene: "pm-standup", title: "主持晨会", text: "我是产品经理，想练习主持晨会，问出同事的真实进度和阻碍。" },
+      { scene: "consultant-demo", title: "金牌顾问打样", text: "给我演示一下优秀的教育顾问怎么和焦虑的家长沟通，我来演家长。" },
+      { scene: "lab-meeting", title: "组会汇报", text: "这周组会我要向导师汇报研究进展，其中有一个实验结果不好。" },
+      { scene: "language-cafe", title: "练日语", text: "我在学日语，想练习打电话订餐厅。" },
+      { scene: "vent-friend", title: "说说烦心事", text: "这个月过得很难，想练习跟朋友说出我真实的感受。" },
+    ], stepUnderstand: "理解你的需求", traceDone: (n) => `我是怎么安排的（${n} 步）`, callMeTitle: "打到我的手机", callMe: "打给我", callMeHint: "几秒后你的手机会响。挂断后，反馈会出现在「最近的练习」里。", callMeOff: "电话功能还没开通。", callMeRinging: "正在给你打电话……请接听！", fMode: "练习方式", modeYou: "我来说", modeDemo: "先听示范", modeHint: "示范模式里，AI 演一位老手来说，你演对方。随时可以问「为什么这么说？」听它的思路。", fBriefing: "通话前备忘", briefingHint: "要知道的事实、重点、关键词。对方也知道这些。", playbookTitle: "老手的思路", notesBtn: "备忘", yourTurnNow: "换我来练", thinkingH: "脑子：怎么组织的", heartH: "心：怎么对待对方", demoTag: "示范", waysTitle: "三种练法", wayAi: "跟 AI 说", wayAiD: "用中文说说这通电话，AI 帮你安排好练习。", wayScenes: "自己挑场景", wayScenesD: "面试、外语、闲聊、约会、不好开口的电话。", wayPhone: "打电话练", wayPhoneD: "拨号后输入练习码，只有声音，最像真的。", wayPhoneHow: (n) => n ? `拨打 ${n}，再输入保存好的练习的 4 位数字码。` : "电话号码设置好以后就能打电话练。每个保存的练习都有一个 4 位数字码。", streak: (n) => `连续 ${n} 天`, heroTitleHtml: "重要的话，<em>先彩排。</em>", brand: "真话热线", callComplete: "通话完成！", callWith: (n) => `你和 ${n} 聊了一通`, minutesStat: "分钟", linesStat: "你说了几句", newPhrases: "个新短语", camera: "摄像头",
     navStory: "产品故事", navRecords: "我的记录", recordsTitle: "我的记录", recordsLede: "每一次练习都在这里：你说了什么、对方怎么回的、反馈是什么。", allChannels: "全部", saidN: (n) => `你说了 ${n} 句`, waitedLabel: "对方开口用了", navHome: "首页", navNew: "新的练习", navScenes: "场景", navRecent: "最近", noPractices: "还没有练习",
     eyebrow: "真话热线", heroTitle: "想先彩排哪一通电话？",
     heroPlaceholder: "说说这通电话：打给谁、为了什么、你担心什么。用中文说就行。",
@@ -115,7 +131,7 @@ let ui = store.get("rl.ui", navigator.language?.startsWith("zh") ? "zh" : "en");
 const t = (k, ...a) => { const v = T[ui][k] ?? T.en[k]; return typeof v === "function" ? v(...a) : v; };
 const sceneTitle = (s) => (ui === "zh" && s?.title_zh) || s?.title || "";
 const sceneBlurb = (s) => (ui === "zh" && s?.blurb_zh) || s?.blurb || "";
-const GROUPS_ZH = { "Interviews": "面试", "Work talk": "职场沟通", "Language practice": "语言练习", "Everyday talk": "日常聊天", "Social and dating": "社交与约会" };
+const GROUPS_ZH = { "Interviews": "面试", "Work talk": "职场沟通", "Research and academia": "科研学术", "Language practice": "语言练习", "Everyday talk": "日常聊天", "Social and dating": "社交与约会" };
 const groupName = (g) => (ui === "zh" && GROUPS_ZH[g]) || g;
 function applyChrome() {
   document.documentElement.lang = ui === "zh" ? "zh-CN" : "en";
@@ -186,7 +202,7 @@ async function route() {
     if (pick && sceneById(pick)) { startManual(pick); history.replaceState(null, "", "#/chat"); }
     const ask = params.get("ask");
     renderChat();
-    if (ask) { history.replaceState(null, "", "#/chat"); sendToPlanner(ask); }
+    if (ask) { history.replaceState(null, "", "#/chat"); const atts = store.get("rl.pendingAtts", []); store.set("rl.pendingAtts", []); sendToPlanner(ask, atts); }
     return;
   }
   renderHome();
@@ -233,7 +249,9 @@ async function renderHome() {
         <h1>${t("heroTitleHtml")}</h1>
         <div class="composer">
           <textarea id="homeInput" rows="2" placeholder="${esc(t("heroPlaceholder"))}"></textarea>
+          <div class="att-chips" id="attChips"></div>
           <div class="composer-bar">
+            ${attachButtonHtml()}
             <a class="chip" href="#/scenes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>${t("pickScene")}</a>
             <span class="spacer"></span>
             <button class="send" id="homeSend" disabled aria-label="${t("send")}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -244,52 +262,54 @@ async function renderHome() {
       ${art.hero ? `<div class="hero-art"><img src="/${esc(art.hero)}" alt=""></div>` : ""}
     </div></section>
     <section class="desk">
-      <h2>${t("waysTitle")}</h2>
       <div class="ways">
         <button class="way" id="wayAi">${art["feature-ai"] ? `<img src="/${esc(art["feature-ai"])}" alt="">` : ""}<div><b>${t("wayAi")}</b><span>${t("wayAiD")}</span></div></button>
         <a class="way" href="#/scenes">${art["feature-scenes"] ? `<img src="/${esc(art["feature-scenes"])}" alt="">` : ""}<div><b>${t("wayScenes")}</b><span>${t("wayScenesD")}</span></div></a>
         <button class="way" id="wayPhone">${art["feature-phone"] ? `<img src="/${esc(art["feature-phone"])}" alt="">` : ""}<div><b>${t("wayPhone")}</b><span>${t("wayPhoneD")}</span></div></button>
       </div>
-      <h2>${t("castTitle")} <a href="#/scenes">${t("allScenes")}</a></h2>
-      <div class="people">${scenes.filter((s) => s.image).map((s) => `<button class="person" data-scene="${esc(s.id)}">${avatar(s, "lg")}<div class="n">${esc(shortName(s.character))}</div><div class="r">${esc(sceneTitle(s))}</div></button>`).join("")}</div>
-      <h2>${t("recent")}</h2>
-      <div class="desk-list" id="deskRecent"><div class="muted-box">${t("loading")}</div></div>
-      <h2>${t("saved")}</h2>
-      <div class="desk-list" id="deskPlans"></div>
+      <div class="tabs" id="deskTabs">${[["recent", t("recent")], ["saved", t("saved")], ["cast", t("castTitle")]].map(([k, l]) => `<button data-tab="${k}">${l}</button>`).join("")}<a class="tabs-more" href="#/records">${t("navRecords")} →</a></div>
+      <div id="deskPane"></div>
     </section>
   </div>`;
   const input = $("#homeInput"), send = $("#homeSend");
   input.oninput = () => { send.disabled = !input.value.trim(); autoGrow(input); };
-  const go = (text) => { chat = blankChat(); panel = null; saveChat(); location.hash = `#/chat?ask=${encodeURIComponent(text)}`; };
+  const go = (text) => { chat = blankChat(); panel = null; saveChat(); store.set("rl.pendingAtts", pendingAtts); pendingAtts = []; location.hash = `#/chat?ask=${encodeURIComponent(text)}`; };
   send.onclick = () => input.value.trim() && go(input.value.trim());
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
   document.querySelectorAll(".starter").forEach((b) => (b.onclick = () => go(starters[b.dataset.i].text)));
-  document.querySelectorAll(".person").forEach((b) => (b.onclick = () => { location.hash = `#/chat?new=1&scene=${b.dataset.scene}`; }));
   $("#wayAi").onclick = () => { input.focus(); input.placeholder = t("heroPlaceholder"); input.closest(".composer").animate([{ transform: "scale(1)" }, { transform: "scale(1.015)" }, { transform: "scale(1)" }], 300); };
   $("#wayPhone").onclick = () => alert(t("wayPhoneHow", status.phone?.number || ""));
 
+  bindAttach();
   const recent = await refreshRecent();
   const streak = streakDays(recent);
   if (streak) $("#streak").innerHTML = `<span class="streak">${flame}${t("streak", streak)}</span>`;
-  $("#deskRecent").innerHTML = recent.length
-    ? recent.slice(0, 5).map((p) => `
+  const plans = await api("/api/plans").catch(() => []);
+  const panes = {
+    recent: () => recent.length ? recent.slice(0, 4).map((p) => `
       <a class="desk-row" href="#/practice/${esc(p.callSid)}">
         ${avatar(sceneById(p.scene), "sm")}
         <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(p.summary || t("noFeedbackShort"))}</div></div>
         <div class="meta">${p.channel === "web" ? t("browser") : t("phone")} · ${ago(p.startedAt)}</div>
-      </a>`).join("")
-    : `<div class="muted-box">${t("recentEmpty")}</div>`;
-  const plans = await api("/api/plans").catch(() => []);
-  $("#deskPlans").innerHTML = plans.length
-    ? plans.slice(0, 4).map((p) => `
+      </a>`).join("") : `<div class="muted-box">${t("recentEmpty")}</div>`,
+    saved: () => plans.length ? plans.slice(0, 4).map((p) => `
       <div class="desk-row">
         ${avatar(sceneById(p.sceneId), "sm", shortName(p.character), p.language)}
         <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(shortName(p.character))} · ${esc(langName(p.language))}</div></div>
         <div class="meta">${t("phoneCode")} <b>${esc(p.code)}</b></div>
         <button class="btn" data-plan="${esc(p.id)}">${t("again")}</button>
-      </div>`).join("")
-    : `<div class="muted-box">${t("savedEmpty")}</div>`;
-  document.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => reopenPlan(b.dataset.plan)));
+      </div>`).join("") : `<div class="muted-box">${t("savedEmpty")}</div>`,
+    cast: () => `<div class="cast-strip">${scenes.filter((s) => s.image).map((s) => `<button class="person" data-scene="${esc(s.id)}">${avatar(s, "lg")}<div class="n">${esc(shortName(s.character))}</div><div class="r">${esc(sceneTitle(s))}</div></button>`).join("")}</div>`,
+  };
+  const show = (k) => {
+    store.set("rl.deskTab", k);
+    document.querySelectorAll("#deskTabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === k));
+    $("#deskPane").innerHTML = `<div class="desk-list">${panes[k]()}</div>`;
+    document.querySelectorAll("#deskPane [data-plan]").forEach((b) => (b.onclick = () => reopenPlan(b.dataset.plan)));
+    document.querySelectorAll("#deskPane .person").forEach((b) => (b.onclick = () => { location.hash = `#/chat?new=1&scene=${b.dataset.scene}`; }));
+  };
+  document.querySelectorAll("#deskTabs [data-tab]").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+  show(store.get("rl.deskTab", recent.length ? "recent" : "cast"));
 }
 async function reopenPlan(id) {
   const plan = await api(`/api/plans/${id}`);
@@ -299,23 +319,28 @@ async function reopenPlan(id) {
 }
 function autoGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 220) + "px"; }
 
-// ---------- scenes page ----------
-function renderScenes() {
-  const groups = [...new Set(scenes.map((s) => s.group))];
+// ---------- scenes page (one tab per category) ----------
+const GROUP_ORDER = ["Work talk", "Interviews", "Research and academia", "Language practice", "Everyday talk", "Social and dating"];
+function renderScenes(tab) {
+  const groups = [...new Set([...GROUP_ORDER, ...scenes.map((s) => s.group)])].filter((g) => scenes.some((s) => s.group === g));
+  const current = tab || store.get("rl.sceneTab", groups[0]);
+  const g = groups.includes(current) ? current : groups[0];
+  store.set("rl.sceneTab", g);
   main.innerHTML = `
   <div class="page"><div class="page-inner">
     <h1>${t("scenesTitle")}</h1>
     <p class="lede">${t("scenesLede")}</p>
-    ${groups.map((g) => `
-      <div class="shelf"><h3>${esc(groupName(g))}</h3><div class="grid">
-        ${scenes.filter((s) => s.group === g).map((s) => `
-          <button class="scard" data-scene="${esc(s.id)}">
-            <div class="stage-art g-soft-${groupKey(s.group)}">${s.cover ? `<img src="/${esc(s.cover)}" alt="">` : ""}</div>
-            <div class="body"><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div>
-              <div class="byline">${avatar(s, "sm")}<span><b>${esc(shortName(s.character))}</b> · ${esc(langName(s.language))}</span></div></div>
-          </button>`).join("")}
-      </div></div>`).join("")}
+    <div class="tabs big" id="sceneTabs">${groups.map((x) => `<button data-g="${esc(x)}" class="${x === g ? "on" : ""}"><span class="dot g-${groupKey(x)}"></span>${esc(groupName(x))}<small>${scenes.filter((s) => s.group === x).length}</small></button>`).join("")}</div>
+    <div class="grid">
+      ${scenes.filter((s) => s.group === g).map((s) => `
+        <button class="scard" data-scene="${esc(s.id)}">
+          <div class="stage-art g-soft-${groupKey(s.group)}">${s.cover ? `<img src="/${esc(s.cover)}" alt="">` : `<div class="no-art">${avatar(s, "xl")}</div>`}</div>
+          <div class="body"><div class="title">${esc(sceneTitle(s))}</div><div class="meta">${esc(sceneBlurb(s))}</div>
+            <div class="byline">${avatar(s, "sm")}<span><b>${esc(shortName(s.character))}</b> · ${esc(langName(s.language))}</span></div></div>
+        </button>`).join("")}
+    </div>
   </div></div>`;
+  document.querySelectorAll("#sceneTabs [data-g]").forEach((b) => (b.onclick = () => renderScenes(b.dataset.g)));
   document.querySelectorAll("[data-scene]").forEach((b) => (b.onclick = () => { location.hash = `#/chat?new=1&scene=${b.dataset.scene}`; }));
   refreshRecent();
 }
@@ -351,7 +376,8 @@ function renderChat() {
       <div class="stream" id="stream"><div class="stream-inner" id="streamInner"></div></div>
       <div class="convo-composer"><div class="composer">
         <textarea id="chatInput" rows="1" placeholder="${esc(t("chatPlaceholder"))}"></textarea>
-        <div class="composer-bar"><span class="spacer"></span>
+        <div class="att-chips" id="attChips"></div>
+        <div class="composer-bar">${attachButtonHtml()}<span class="spacer"></span>
           <button class="send" id="chatSend" disabled aria-label="${t("send")}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
       </div></div>
     </section>
@@ -362,7 +388,8 @@ function renderChat() {
   const input = $("#chatInput"), send = $("#chatSend");
   input.oninput = () => { send.disabled = !input.value.trim(); autoGrow(input); };
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
-  send.onclick = () => { const v = input.value.trim(); if (!v) return; input.value = ""; send.disabled = true; autoGrow(input); sendToPlanner(v); };
+  send.onclick = () => { const v = input.value.trim(); if (!v) return; input.value = ""; send.disabled = true; autoGrow(input); const atts = pendingAtts; pendingAtts = []; paintAttChips(); sendToPlanner(v, atts); };
+  bindAttach();
   $("#togglePanel").onclick = () => { panel = panel ? null : { view: room.active ? "room" : "setup" }; renderChat(); };
   $("#widePanel").onclick = () => { if (panel) { panel.wide = !panel.wide; renderChat(); } };
   if (panel) renderPanel();
@@ -373,11 +400,14 @@ function renderStream(thinking = false) {
   const inner = $("#streamInner");
   if (!inner) return;
   if (!chat.items.length && !thinking) {
-    inner.innerHTML = `<div class="empty-chat">${art.empty ? `<div class="art"><img src="/${esc(art.empty)}" alt=""></div>` : ""}<h2>${t("emptyChatTitle")}</h2><p>${t("emptyChatText")}</p></div>`;
+    const qs = t("quickStarts");
+    inner.innerHTML = `<div class="empty-chat">${art.empty ? `<div class="art"><img src="/${esc(art.empty)}" alt=""></div>` : ""}<h2>${t("emptyChatTitle")}</h2><p>${t("emptyChatText")}</p></div>
+      <div class="quick">${qs.map((q, i) => `<button class="qcard" data-q="${i}">${avatar(sceneById(q.scene), "sm")}<div><b>${esc(q.title)}</b><span>${esc(q.text)}</span></div></button>`).join("")}</div>`;
+    inner.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => sendToPlanner(qs[b.dataset.q].text)));
     return;
   }
   inner.innerHTML = chat.items.map((it, i) => {
-    if (it.kind === "user") return `<div class="msg user">${esc(it.text)}</div>`;
+    if (it.kind === "user") return `<div class="msg user">${esc(it.text)}${it.atts?.length ? `<div class="msg-atts">${it.atts.map((a) => `<span>📎 ${esc(a.name)}</span>`).join("")}</div>` : ""}</div>`;
     if (it.kind === "trace") return `<details class="trace"><summary>${t("traceDone", it.steps.length)}</summary><ol>${it.steps.map((s) => `<li>${esc(s.text)}</li>`).join("")}</ol></details>`;
     if (it.kind === "ai") return `<div class="msg ai"><span class="bot">${BOT}</span><div class="body">${md(it.text)}</div></div>`;
     if (it.kind === "card") return `<button class="inline-card" data-open="${esc(it.view)}" data-i="${i}">${avatar(sceneById(it.sceneId), "sm", undefined, it.lang, it.mode)}
@@ -393,6 +423,34 @@ function renderStream(thinking = false) {
   stream.scrollTop = stream.scrollHeight;
 }
 
+// ---------- materials the person gives the AI ----------
+let pendingAtts = [];
+const attachButtonHtml = () => `<button class="chip" id="attachBtn" type="button" title="${t("attachHint")}"><svg viewBox="0 0 24 24"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>${t("attach")}</button><input type="file" id="attachInput" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,image/*">`;
+function paintAttChips() {
+  const el = $("#attChips");
+  if (el) el.innerHTML = pendingAtts.map((a, i) => `<span class="att-chip ${a.uploading ? "busy" : ""}">📎 ${esc(a.name)}${a.uploading ? ` · ${t("uploading")}` : `<button data-rm="${i}" aria-label="remove">×</button>`}</span>`).join("");
+  el?.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { pendingAtts.splice(Number(b.dataset.rm), 1); paintAttChips(); }));
+}
+function bindAttach() {
+  const btn = $("#attachBtn"), input = $("#attachInput");
+  if (!btn || !input) return;
+  btn.onclick = () => input.click();
+  input.onchange = async () => {
+    for (const f of [...input.files].slice(0, 5)) {
+      const entry = { name: f.name, uploading: true };
+      pendingAtts.push(entry); paintAttChips();
+      try {
+        const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+        const meta = await api("/api/upload", { name: f.name, type: f.type, data });
+        Object.assign(entry, { id: meta.id, uploading: false });
+      } catch (err) { pendingAtts.splice(pendingAtts.indexOf(entry), 1); alert(`${f.name}: ${err.message}`); }
+      paintAttChips();
+    }
+    input.value = "";
+  };
+  paintAttChips();
+}
+
 /** What the planner is doing right now: steps as they happen, then its reply as it is written. */
 let live = null;
 function liveHtml() {
@@ -403,8 +461,8 @@ function liveHtml() {
 }
 function paintLive() { renderStream(true); }
 
-async function sendToPlanner(text) {
-  chat.items.push({ kind: "user", text });
+async function sendToPlanner(text, atts = []) {
+  chat.items.push({ kind: "user", text, ...(atts.length ? { atts } : {}) });
   if (!chat.title) chat.title = text.slice(0, 48);
   saveChat();
   renderStream(true);
@@ -412,7 +470,7 @@ async function sendToPlanner(text) {
     // Tell the planner about edits the person made on the card.
     const note = chat.proposal && chat.proposalEdited ? `\n\n(Current practice card, edited by me: ${JSON.stringify(chat.proposal)})` : "";
     live = { steps: [], text: "" };
-    const out = await streamPlanner({ messages: chat.messages, text: text + note, lang: ui });
+    const out = await streamPlanner({ messages: chat.messages, text: text + note, lang: ui, attachments: atts });
     if (live.steps.length) chat.items.push({ kind: "trace", steps: live.steps.map((s) => ({ text: s.text })) });
     live = null;
     chat.messages = out.messages;
@@ -487,14 +545,14 @@ function setupHtml() {
   const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${p[name] === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const phone = status.phone?.number;
   return `<div class="app-body">
-    <div class="banner g-soft-${groupKey(s.group)}">${avatar(s, "xl", shortName(p.mode === "demo" ? s.demoRole || p.character : p.character), p.language, p.mode)}<div class="who"><div class="title">${esc(shortName(p.mode === "demo" ? s.demoRole || p.character : p.character))}${p.mode === "demo" ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div>${s.cover ? `<img class="banner-art" src="/${esc(s.cover)}" alt="">` : ""}</div>
+    <div class="banner g-soft-${groupKey(s.group)}">${avatar(s, "xl", shortName(p.mode === "demo" ? (s.proScene ? s.customerRole : s.demoRole) || p.character : p.character), p.language, s.proScene ? "you" : p.mode)}<div class="who"><div class="title">${esc(shortName(p.mode === "demo" ? (s.proScene ? s.customerRole : s.demoRole) || p.character : p.character))}${p.mode === "demo" && !s.proScene ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div><div class="meta">${esc(sceneTitle(s))} · ${esc(langName(p.language))}</div></div>${s.cover ? `<img class="banner-art" src="/${esc(s.cover)}" alt="">` : ""}</div>
     <div class="field"><label>${t("fScene")}</label><select name="sceneId">${scenes.map((x) => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(sceneTitle(x))}</option>`).join("")}</select></div>
     <div class="field"><label>${t("fName")}</label><input name="title" value="${esc(p.title)}"></div>
     <div class="field"><label>${t("fWho")}</label><input name="character" value="${esc(p.character)}"></div>
     <div class="field"><label>${t("fSituation")}</label>
       <textarea name="details" placeholder="${esc(s.setup)}">${esc(p.details)}</textarea>
       <div class="hint">${t("fSituationHint")}</div></div>
-    <div class="field"><label>${t("fMode")}</label>${seg("mode", [["you", t("modeYou")], ["demo", t("modeDemo")]])}<div class="hint">${t("modeHint")}</div></div>
+    <div class="field"><label>${t("fMode")}</label>${s.proScene ? seg("mode", [["you", t("modeProAi")], ["demo", t("modeProMe")]]) : seg("mode", [["you", t("modeYou")], ["demo", t("modeDemo")]])}<div class="hint">${s.proScene ? t("modeProHint") : t("modeHint")}</div></div>
     <div class="field"><label>${t("fBriefing")}</label><textarea name="briefing" placeholder="${esc(t("briefingHint"))}">${esc(p.briefing || "")}</textarea></div>
     ${s.playbook ? `<details class="playbook"><summary>${t("playbookTitle")}</summary><div>${playbookHtml(s.playbook)}</div></details>` : ""}
     <div class="field"><label>${t("fLevel")}</label>${seg("level", [["gentle", t("gentle")], ["realistic", t("realistic")], ["tough", t("tough")]])}</div>
@@ -830,7 +888,7 @@ const room = {
     </div>`;
   },
   speakerName() {
-    if (this.plan.mode === "demo") return shortName(this.scene?.demoRole || t("character"));
+    if (this.plan.mode === "demo") return shortName((this.scene?.proScene ? this.scene?.customerRole : this.scene?.demoRole) || t("character"));
     return shortName(this.plan.character);
   },
   dockHtml() {
