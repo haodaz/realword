@@ -78,6 +78,7 @@ function recentPractices() {
     .map((r) => ({
       callSid: r.callSid, title: r.title ?? r.scene, scene: r.scene, planId: r.planId, channel: r.channel ?? "phone",
       startedAt: r.startedAt, minutes: r.minutes, summary: r.feedback?.summary ?? null,
+      scores: r.feedback?.scores ?? null, mode: r.mode ?? "you", callerTurns: (r.turns || []).filter((t: any) => t.role === "caller").length,
     }));
 }
 

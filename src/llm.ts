@@ -72,6 +72,12 @@ export const FeedbackSchema = z.object({
   summary: z.string().describe("One or two warm, specific sentences on how the call went."),
   thinking: z.string().describe("Head: how the content was organised (what came first, structure, clarity, knowledge of the field), with one concrete suggestion."),
   heart: z.string().describe("Heart: how the speaker listened and looked after the other person (empathy, tone, respect), with one concrete suggestion."),
+  scores: z.object({
+    overall: z.number().describe("0-100. 50 = got through it with real gaps, 70 = solid, 85 = strong, 95+ = exceptional. Be honest, not generous."),
+    words: z.number().describe("1-5: clear, natural, fitting language."),
+    thinking: z.number().describe("1-5: structure, priorities, knowledge of the situation."),
+    heart: z.number().describe("1-5: listening, empathy, respect for the other person."),
+  }).describe("Scores for the caller's performance. In a demonstration, score the professional the AI played."),
 });
 export type Feedback = z.infer<typeof FeedbackSchema>;
 
@@ -85,6 +91,7 @@ export async function writeFeedback(prompt: string): Promise<{ feedback: Feedbac
         summary: "(mock) A steady call with clear answers.",
         thinking: "(mock) You led with the result, which helped.",
         heart: "(mock) You thanked them warmly.",
+        scores: { overall: 72, words: 4, thinking: 3, heart: 4 },
       },
       usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
     };

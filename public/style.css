@@ -491,3 +491,48 @@ details.trace ol { margin: 6px 0 0; padding-left: 18px; }
 .qcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .qcard b { display: block; font-size: 14px; }
 .qcard span { font-size: 12.5px; color: var(--sub); line-height: 1.4; }
+
+/* ---------- practice cards with scores ---------- */
+.pcard { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 16px; align-items: center; background: var(--panel); border-radius: 22px; padding: 10px 16px 10px 10px; box-shadow: 0 1px 2px rgba(60,40,20,.05); transition: transform .12s, box-shadow .12s; }
+.pcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.pc-art { width: 112px; height: 84px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; }
+.pc-art img { width: 100%; height: 100%; object-fit: contain; padding: 6px; filter: drop-shadow(0 6px 8px rgba(80,50,30,.14)); }
+.pc-title { font-family: var(--display); font-weight: 700; font-size: 16px; }
+.pc-meta { font-size: 12.5px; color: var(--faint); margin: 1px 0 4px; }
+.pc-sum { font-size: 13.5px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-score { display: flex; align-items: center; gap: 14px; }
+.ring { --v: 0; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--primary) calc(var(--v) * 1%), #f1e9e1 0); position: relative; flex: none; }
+.ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
+.ring b { position: relative; font-family: var(--display); font-size: 18px; }
+.ring.none { background: #f1e9e1; }
+.ring.none b { color: var(--faint); }
+.bars { display: flex; flex-direction: column; gap: 4px; width: 110px; }
+.bar { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 6px; font-size: 11.5px; color: var(--sub); }
+.bar i { height: 6px; border-radius: 999px; background: #f1e9e1; overflow: hidden; }
+.bar em { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffb48a, var(--primary)); }
+.bar:nth-child(2) em { background: linear-gradient(90deg, #b9a6ff, #7c5cff); }
+.bar:nth-child(3) em { background: linear-gradient(90deg, #ffb3cf, #e2458f); }
+#deskPane .desk-list, #recList { gap: 10px; }
+
+/* ---------- recommended scenes ---------- */
+.reco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.rcard { text-align: left; background: var(--panel); border: 0; border-radius: 24px; padding: 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(60,40,20,.05); transition: transform .12s, box-shadow .12s; }
+.rcard:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.rc-art { height: 140px; display: grid; place-items: center; padding: 14px 18px 0; }
+.rc-art img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(80,50,30,.14)); transition: transform .2s; }
+.rcard:hover .rc-art img { transform: scale(1.05) translateY(-2px); }
+.rc-body { padding: 10px 18px 16px; display: flex; flex-direction: column; gap: 2px; }
+.rc-body b { font-family: var(--display); font-size: 16px; }
+.rc-body span { font-size: 13px; color: var(--sub); line-height: 1.45; }
+.rc-body .rc-group { font-size: 12px; font-weight: 600; color: var(--primary-ink); }
+
+/* ---------- new chat: composer centred, cards below ---------- */
+.empty-center { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px 40px; }
+.empty-center > * { width: 100%; max-width: 720px; }
+.empty-center .art { width: 150px; height: 150px; margin: 0 auto 6px; }
+.empty-center .art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(80,50,30,.14)); }
+.empty-center h2 { font-family: var(--display); font-size: 30px; text-align: center; margin: 0 0 4px; letter-spacing: -0.02em; }
+.empty-center p { text-align: center; color: var(--sub); margin: 0 0 18px; }
+.empty-center .composer textarea { min-height: 72px; }
+.empty-center .quick { margin-top: 16px; }
+@media (max-width: 900px) { .reco { grid-template-columns: 1fr 1fr; } .pcard { grid-template-columns: 84px 1fr; } .pc-art { width: 84px; height: 64px; } .pc-score { grid-column: 1 / -1; justify-content: flex-end; } }

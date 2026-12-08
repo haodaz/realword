@@ -21,7 +21,7 @@ const store = {
 // ---------- interface language ----------
 const T = {
   en: {
-    castTitle: "Meet your cast", modeProAi: "AI is the consultant", modeProMe: "I'm the consultant", modeProHint: "By default the AI shows how a top consultant talks and you play the customer. Switch to practise selling yourself; the AI plays a tricky customer.", attach: "Materials", attachHint: "Give the AI your materials: PDF, Word, text or images", uploading: "uploading…",
+    castTitle: "Meet your cast", recoTitle: "Recommended for you", sWords: "Words", sThinking: "Head", sHeart: "Heart", modeProAi: "AI is the consultant", modeProMe: "I'm the consultant", modeProHint: "By default the AI shows how a top consultant talks and you play the customer. Switch to practise selling yourself; the AI plays a tricky customer.", attach: "Materials", attachHint: "Give the AI your materials: PDF, Word, text or images", uploading: "uploading…",
     quickStarts: [
       { scene: "interview", title: "A phone interview", text: "I have a phone interview next week for a product manager role and want to practise the tough questions." },
       { scene: "pm-standup", title: "Run a stand-up", text: "I'm a PM and want to practise running a stand-up where I get real progress and blockers from my team." },
@@ -74,7 +74,7 @@ const T = {
     ],
   },
   zh: {
-    castTitle: "认识你的练习对象", modeProAi: "AI 做顾问打样", modeProMe: "我来做顾问", modeProHint: "默认 AI 演金牌顾问给你打样，你演客户。切换后你来做顾问，AI 演一位难缠的客户。", attach: "资料", attachHint: "把资料交给 AI：PDF、Word、文本或图片", uploading: "上传中…",
+    castTitle: "认识你的练习对象", recoTitle: "推荐场景", sWords: "表达", sThinking: "脑子", sHeart: "心", modeProAi: "AI 做顾问打样", modeProMe: "我来做顾问", modeProHint: "默认 AI 演金牌顾问给你打样，你演客户。切换后你来做顾问，AI 演一位难缠的客户。", attach: "资料", attachHint: "把资料交给 AI：PDF、Word、文本或图片", uploading: "上传中…",
     quickStarts: [
       { scene: "interview", title: "电话面试", text: "我下周有个产品经理的英文电话面试，想练一下难的问题。" },
       { scene: "pm-standup", title: "主持晨会", text: "我是产品经理，想练习主持晨会，问出同事的真实进度和阻碍。" },
@@ -262,11 +262,12 @@ async function renderHome() {
       ${art.hero ? `<div class="hero-art"><img src="/${esc(art.hero)}" alt=""></div>` : ""}
     </div></section>
     <section class="desk">
-      <div class="ways">
-        <button class="way" id="wayAi">${art["feature-ai"] ? `<img src="/${esc(art["feature-ai"])}" alt="">` : ""}<div><b>${t("wayAi")}</b><span>${t("wayAiD")}</span></div></button>
-        <a class="way" href="#/scenes">${art["feature-scenes"] ? `<img src="/${esc(art["feature-scenes"])}" alt="">` : ""}<div><b>${t("wayScenes")}</b><span>${t("wayScenesD")}</span></div></a>
-        <button class="way" id="wayPhone">${art["feature-phone"] ? `<img src="/${esc(art["feature-phone"])}" alt="">` : ""}<div><b>${t("wayPhone")}</b><span>${t("wayPhoneD")}</span></div></button>
-      </div>
+      <h2>${t("recoTitle")} <a href="#/scenes">${t("allScenes")} →</a></h2>
+      <div class="reco">${recommended().map((s) => `
+        <button class="rcard" data-scene="${esc(s.id)}">
+          <div class="rc-art g-soft-${groupKey(s.group)}">${s.cover ? `<img src="/${esc(s.cover)}" alt="">` : avatar(s, "xl")}</div>
+          <div class="rc-body"><span class="rc-group">${esc(groupName(s.group))}</span><b>${esc(sceneTitle(s))}</b><span>${esc(sceneBlurb(s))}</span></div>
+        </button>`).join("")}</div>
       <div class="tabs" id="deskTabs">${[["recent", t("recent")], ["saved", t("saved")], ["cast", t("castTitle")]].map(([k, l]) => `<button data-tab="${k}">${l}</button>`).join("")}<a class="tabs-more" href="#/records">${t("navRecords")} →</a></div>
       <div id="deskPane"></div>
     </section>
@@ -277,8 +278,7 @@ async function renderHome() {
   send.onclick = () => input.value.trim() && go(input.value.trim());
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
   document.querySelectorAll(".starter").forEach((b) => (b.onclick = () => go(starters[b.dataset.i].text)));
-  $("#wayAi").onclick = () => { input.focus(); input.placeholder = t("heroPlaceholder"); input.closest(".composer").animate([{ transform: "scale(1)" }, { transform: "scale(1.015)" }, { transform: "scale(1)" }], 300); };
-  $("#wayPhone").onclick = () => alert(t("wayPhoneHow", status.phone?.number || ""));
+  document.querySelectorAll(".rcard").forEach((b) => (b.onclick = () => { location.hash = `#/chat?new=1&scene=${b.dataset.scene}`; }));
 
   bindAttach();
   const recent = await refreshRecent();
@@ -286,12 +286,7 @@ async function renderHome() {
   if (streak) $("#streak").innerHTML = `<span class="streak">${flame}${t("streak", streak)}</span>`;
   const plans = await api("/api/plans").catch(() => []);
   const panes = {
-    recent: () => recent.length ? recent.slice(0, 4).map((p) => `
-      <a class="desk-row" href="#/practice/${esc(p.callSid)}">
-        ${avatar(sceneById(p.scene), "sm")}
-        <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(p.summary || t("noFeedbackShort"))}</div></div>
-        <div class="meta">${p.channel === "web" ? t("browser") : t("phone")} · ${ago(p.startedAt)}</div>
-      </a>`).join("") : `<div class="muted-box">${t("recentEmpty")}</div>`,
+    recent: () => recent.length ? recent.slice(0, 4).map(practiceCard).join("") : `<div class="muted-box">${t("recentEmpty")}</div>`,
     saved: () => plans.length ? plans.slice(0, 4).map((p) => `
       <div class="desk-row">
         ${avatar(sceneById(p.sceneId), "sm", shortName(p.character), p.language)}
@@ -311,6 +306,29 @@ async function renderHome() {
   document.querySelectorAll("#deskTabs [data-tab]").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
   show(store.get("rl.deskTab", recent.length ? "recent" : "cast"));
 }
+/** A few scenes worth trying: one from each main category, newest first, those with artwork preferred. */
+const RECO = ["consultant-demo", "pm-standup", "interview", "lab-meeting", "language-cafe", "negotiation", "vent-friend", "founder-pitch"];
+function recommended() {
+  return RECO.map(sceneById).filter(Boolean).sort((a, b) => (b.cover ? 1 : 0) - (a.cover ? 1 : 0)).slice(0, 6);
+}
+
+/** One finished practice: clay cover, title, summary, and its scores. */
+function practiceCard(p) {
+  const s = sceneById(p.scene);
+  const sc = p.scores;
+  const ring = sc ? `<div class="ring" style="--v:${Math.max(0, Math.min(100, sc.overall))}"><b>${Math.round(sc.overall)}</b></div>` : `<div class="ring none"><b>—</b></div>`;
+  const bar = (k, v) => `<div class="bar"><span>${t(k)}</span><i><em style="width:${(Math.max(0, Math.min(5, v)) / 5) * 100}%"></em></i></div>`;
+  return `<a class="pcard" href="#/practice/${esc(p.callSid)}">
+    <div class="pc-art g-soft-${groupKey(s?.group)}">${s?.cover ? `<img src="/${esc(s.cover)}" alt="">` : avatar(s, "md")}</div>
+    <div class="pc-body">
+      <div class="pc-title">${esc(p.title)}${p.mode === "demo" ? ` <span class="demo-tag">${t("demoTag")}</span>` : ""}</div>
+      <div class="pc-meta">${p.channel === "web" ? t("browser") : t("phone")} · ${Number(p.minutes || 0).toFixed(1)} ${t("min")} · ${ago(p.startedAt)}</div>
+      <div class="pc-sum">${esc(p.summary || t("noFeedbackShort"))}</div>
+    </div>
+    <div class="pc-score">${ring}${sc ? `<div class="bars">${bar("sWords", sc.words)}${bar("sThinking", sc.thinking)}${bar("sHeart", sc.heart)}</div>` : ""}</div>
+  </a>`;
+}
+
 async function reopenPlan(id) {
   const plan = await api(`/api/plans/${id}`);
   chat = blankChat(); chat.title = plan.title; chat.plan = plan; chat.proposal = { ...plan };
@@ -360,6 +378,13 @@ function startManual(sceneId) {
 const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const BOT = '<svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3"/></svg>';
 function renderChat() {
+  const empty = !chat.items.length && !panel && !live;
+  const composer = `<div class="composer">
+        <textarea id="chatInput" rows="${empty ? 3 : 1}" placeholder="${esc(t(empty ? "heroPlaceholder" : "chatPlaceholder"))}"></textarea>
+        <div class="att-chips" id="attChips"></div>
+        <div class="composer-bar">${attachButtonHtml()}<span class="spacer"></span>
+          <button class="send" id="chatSend" disabled aria-label="${t("send")}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+      </div>`;
   main.innerHTML = `
   <div class="convo">
     <section class="convo-main">
@@ -373,18 +398,21 @@ function renderChat() {
           <a class="icon-btn" href="#/chat?new=1" title="${t("newPractice")}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>
         </div>
       </div>
-      <div class="stream" id="stream"><div class="stream-inner" id="streamInner"></div></div>
-      <div class="convo-composer"><div class="composer">
-        <textarea id="chatInput" rows="1" placeholder="${esc(t("chatPlaceholder"))}"></textarea>
-        <div class="att-chips" id="attChips"></div>
-        <div class="composer-bar">${attachButtonHtml()}<span class="spacer"></span>
-          <button class="send" id="chatSend" disabled aria-label="${t("send")}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
-      </div></div>
+      ${empty ? `<div class="empty-center">
+        ${art.empty ? `<div class="art"><img src="/${esc(art.empty)}" alt=""></div>` : ""}
+        <h2>${t("emptyChatTitle")}</h2><p>${t("emptyChatText")}</p>
+        ${composer}
+        <div class="quick">${t("quickStarts").map((q, i) => `<button class="qcard" data-q="${i}">${avatar(sceneById(q.scene), "sm")}<div><b>${esc(q.title)}</b><span>${esc(q.text)}</span></div></button>`).join("")}</div>
+      </div>` : `<div class="stream" id="stream"><div class="stream-inner" id="streamInner"></div></div>
+      <div class="convo-composer">${composer}</div>`}
     </section>
     ${panel ? `<aside class="app ${panel.wide ? "wide" : ""}" id="app"></aside>` : ""}
   </div>`;
   if (panel && innerWidth < 1440) shell.classList.add("collapsed");
-  renderStream();
+  if (empty) {
+    document.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => sendToPlanner(t("quickStarts")[b.dataset.q].text)));
+    setTimeout(() => $("#chatInput")?.focus(), 0);
+  } else renderStream();
   const input = $("#chatInput"), send = $("#chatSend");
   input.oninput = () => { send.disabled = !input.value.trim(); autoGrow(input); };
   input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } };
@@ -465,11 +493,12 @@ async function sendToPlanner(text, atts = []) {
   chat.items.push({ kind: "user", text, ...(atts.length ? { atts } : {}) });
   if (!chat.title) chat.title = text.slice(0, 48);
   saveChat();
+  live = { steps: [], text: "" };
+  if (!$("#streamInner")) renderChat();
   renderStream(true);
   try {
     // Tell the planner about edits the person made on the card.
     const note = chat.proposal && chat.proposalEdited ? `\n\n(Current practice card, edited by me: ${JSON.stringify(chat.proposal)})` : "";
-    live = { steps: [], text: "" };
     const out = await streamPlanner({ messages: chat.messages, text: text + note, lang: ui, attachments: atts });
     if (live.steps.length) chat.items.push({ kind: "trace", steps: live.steps.map((s) => ({ text: s.text })) });
     live = null;
@@ -483,6 +512,7 @@ async function sendToPlanner(text, atts = []) {
       panel = { view: "setup" };
     }
   } catch (err) {
+    live = null;
     chat.items.push({ kind: "ai", text: t("wentWrong", err.message) });
   }
   saveChat();
@@ -973,12 +1003,7 @@ async function renderRecords(channel = "") {
     <div class="desk-list" id="recList"><div class="muted-box">${t("loading")}</div></div></div></div>`;
   document.querySelectorAll("#recSeg button").forEach((b) => (b.onclick = () => renderRecords(b.dataset.v)));
   const list = (await refreshRecent()).filter((p) => !channel || p.channel === channel);
-  $("#recList").innerHTML = list.length ? list.map((p) => `
-    <a class="desk-row" href="#/practice/${esc(p.callSid)}">
-      ${avatar(sceneById(p.scene), "sm")}
-      <div class="grow"><div class="title">${esc(p.title)}</div><div class="summary">${esc(p.summary || t("noFeedbackShort"))}</div></div>
-      <div class="meta">${p.channel === "web" ? t("browser") : t("phone")} · ${Number(p.minutes || 0).toFixed(1)} ${t("min")} · ${ago(p.startedAt)}</div>
-    </a>`).join("") : `<div class="muted-box">${t("recentEmpty")}</div>`;
+  $("#recList").innerHTML = list.length ? list.map(practiceCard).join("") : `<div class="muted-box">${t("recentEmpty")}</div>`;
 }
 
 // ---------- one finished practice ----------

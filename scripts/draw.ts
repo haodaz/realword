@@ -28,6 +28,18 @@ const CAST: Record<string, { bg: string; who: string }> = {
   "language-cafe": { bg: "soft mint green", who: "a cheerful young café host in their twenties, striped shirt with a little apron, a pencil behind the ear" },
   // Language variants of a scene's character: "<scene>--<lang>" (used when the practice is in that language).
   "language-cafe--ja": { bg: "soft mint green", who: "Yui, a cheerful young café host at a small café in Tokyo, Japanese, neat short bob with bangs, crisp white shirt with a dark navy apron, a small blank name badge, a warm welcoming smile" },
+  // Round 3: new scenes
+  "pm-standup": { bg: "", who: "Lin Hao, a friendly young Chinese backend engineer in his late twenties, short black hair, round glasses, navy hoodie with a lanyard badge" },
+  "consultant-demo": { bg: "", who: "Grace Lin, a warm senior education consultant in her late thirties, Chinese, shoulder-length dark hair, cream blouse with a navy blazer, small pearl earrings, reassuring smile" },
+  "parent-chat": { bg: "", who: "Emily, a friendly mom in her late thirties, light brown hair in a messy bun, striped sweater, a tote bag strap on her shoulder" },
+  "vent-friend": { bg: "", who: "Jamie, a warm close friend in their early thirties, wavy chestnut hair, cozy oversized cardigan, kind attentive expression" },
+  "lab-meeting": { bg: "", who: "Professor Chen, a research supervisor in her fifties, Chinese, short grey bob, thin-rimmed glasses, dark green blazer, thoughtful look" },
+  "proposal-defense": { bg: "", who: "Dr. Rivera, a thesis committee member in his sixties, Latino, white beard, tweed jacket, curious kind eyes" },
+  "conference-qa": { bg: "", who: "a conference session chair in her forties, Nigerian, short natural hair, bright patterned blouse, a conference lanyard, warm welcoming smile" },
+  "pro-pm-standup": { bg: "", who: "Zhou Ting, an experienced product manager in her thirties, Chinese, sleek ponytail, crisp white shirt, calm confident look" },
+  "pro-lab-meeting": { bg: "", who: "Ana, a senior PhD student in her late twenties, Brazilian, curly dark hair tied up, denim shirt, focused friendly look" },
+  "pro-proposal-defense": { bg: "", who: "Kai, a doctoral student in his late twenties, Hawaiian-Japanese, short black hair, neat button-up shirt, confident calm smile" },
+  "pro-conference-qa": { bg: "", who: "Dr. Mei Tan, an experienced researcher in her forties, Singaporean Chinese, chin-length black hair, smart grey blazer, poised friendly look" },
   // "Hear a pro first": the skilled professional the AI plays in demo mode ("pro-<scene>").
   "pro-interview": { bg: "", who: "Sam, a well-prepared job candidate in their mid twenties, Latino, neat short hair, crisp light shirt, confident warm smile" },
   "pro-dev-standup": { bg: "", who: "Kenji, a senior backend engineer in his thirties, Japanese, short tousled hair, navy beanie, olive overshirt, calm focused look" },
@@ -65,6 +77,13 @@ const PORTRAIT = (c: { bg: string; who: string }) =>
   `${CLAY} A head-and-shoulders clay figure bust, centered, facing the viewer and looking at the camera, relaxed friendly expression with the mouth gently closed and eyes open, the bust ending in a soft rounded base. The character: ${c.who}. ${WHITE} Square image.`;
 
 const COVERS: Record<string, string> = {
+  "pm-standup": "a small kanban board with colorful sticky notes in three columns (blank), a desk calendar page and a coffee mug",
+  "consultant-demo": "a graduation cap resting on a small stack of brochures, a phone and a tiny potted plant",
+  "parent-chat": "a small child's backpack, a soccer ball, a few crayons and a little piano keyboard",
+  "vent-friend": "two warm mugs of tea, a cozy knitted blanket folded beside them and a small heart",
+  "lab-meeting": "a laptop showing a simple line chart (no numbers), a petri dish, a lab notebook and a pencil",
+  "proposal-defense": "a small podium with a blank presentation screen behind it, a stack of papers and a timer",
+  "conference-qa": "a microphone on a stand, a conference name badge on a lanyard and a few tiny chairs in a row",
   "dev-standup": "an open laptop with simple code-bracket shapes on the screen (no letters), a yellow rubber duck, a few sticky notes and a coffee mug",
   "nurse-handoff": "a blank medical clipboard, a stethoscope, a small IV bag and a pair of reading glasses",
   negotiation: "a small stack of cardboard boxes, a chunky calculator and a little balance scale",
